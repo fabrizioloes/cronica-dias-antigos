@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crônica dos Dias Antigos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IM+Fell+DW+Pica:ital@0;1&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* O guia em papel de carta queimado, a mesma linguagem da Crônica em cards (D-009, D-011).
+   Tinta marrom no papel, títulos em IM Fell, texto em EB Garamond, vermelho de rubrica nos
+   destaques. Nada de caixas, pílulas ou filetes: separa-se com espaço, itálico e tinta.
+   As variáveis antigas continuam existindo porque o script ainda as usa; só mudaram de cor. */
+:root{
+  --tinta:#2b1a0e; --tinta2:#4b3020; --rubro:#8c2a14; --desb:#6a4e34;
+  --night:transparent; --deep:transparent; --panel:transparent; --panel2:rgba(120,80,40,.07); --line:rgba(75,48,32,.28);
+  --text:#2b1a0e; --muted:#6a4e34; --silver:#2b1a0e; --gold:#8c2a14; --gold-soft:transparent;
+  --ember:#9b3b1c; --sea:#2f5566;
+  --c-cosmo:#5b4a7a; --c-guerra:#8c2a14; --c-reino:#2f5566; --c-vida:#4d6b3a; --c-sombra:#6b3a5e;
+  --c-artefato:#8a6a1e; --c-numenor:#2f4f80; --c-aneis:#9a5a1a;
+  --display:"IM Fell English", Georgia, serif;
+  --body:"EB Garamond", Garamond, Georgia, serif;
+  --ui:"EB Garamond", Garamond, Georgia, serif;
+  --pica:"IM Fell DW Pica", Georgia, serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#6b4a2a url(cards/papel.jpg) center/cover fixed;color:var(--tinta);font-family:var(--body);font-size:19px;line-height:1.55;font-variant-numeric:oldstyle-nums}
+#stars{display:none}
+a{color:var(--rubro)}
+button{font-family:var(--body)}
+:focus-visible{outline:1.5px dashed var(--rubro);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;margin:0;color:var(--tinta);letter-spacing:0}
+h1{font-size:clamp(38px,5vw,60px);line-height:1.04}
+h2{font-size:34px;line-height:1.1}
+h3{font-size:23px;line-height:1.2}
+.app{position:relative;display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+/* margem esquerda */
+.side{position:sticky;top:0;height:100vh;overflow:auto;padding:46px 22px 30px 54px;display:flex;flex-direction:column;gap:22px}
+.brand{font-family:var(--display);font-size:30px;line-height:1.05;color:var(--tinta)}
+.brand small{display:block;font:italic 16px/1.3 var(--body);color:var(--desb);margin-top:8px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav a{font:italic 19px/1.35 var(--body);text-decoration:none;color:var(--tinta2);padding:2px 0;display:flex;justify-content:space-between;gap:8px}
+.nav a:hover{color:var(--rubro)}
+.nav a.on{color:var(--rubro)}
+.nav a.on::before{content:"☞ ";font-style:normal}
+.nav a .ct{font-size:15px;color:var(--desb)}
+.nav a.cronica{margin-top:12px;color:var(--rubro)}
+.search{position:relative}
+.search input,.field{width:100%;background:transparent;border:0;border-bottom:1.5px dotted rgba(75,48,32,.6);color:var(--tinta);padding:5px 2px;font:italic 18px/1.4 var(--body);outline:none}
+.search input::placeholder,.field::placeholder{color:rgba(106,78,52,.75)}
+.results{position:absolute;left:-10px;right:-10px;top:calc(100% + 6px);background:#d9bf8f url(cards/papel.jpg) 20% 30%/1920px 1080px;max-height:60vh;overflow:auto;z-index:30;padding:8px 14px;box-shadow:0 12px 30px rgba(30,15,5,.45)}
+.results button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tinta);padding:5px 0;cursor:pointer;font-size:17px}
+.results button:hover,.results button:focus{color:var(--rubro)}
+.results .k{font-size:13px;font-style:italic;color:var(--desb);display:block}
+.side .foot{margin-top:auto;font:italic 14.5px/1.4 var(--body);color:var(--desb)}
+/* página */
+main{padding:56px clamp(16px,4vw,70px) 90px 40px;min-width:0}
+.view{display:none;max-width:1120px}
+.view.on{display:block}
+.view-larga{max-width:1400px}
+.lede{max-width:70ch;font-size:20px;margin:14px 0 0;color:var(--tinta2)}
+.eyebrow{font:italic 18px/1 var(--body);color:var(--rubro);margin-bottom:10px}
+.sec{margin-top:44px}
+.sec > h2{margin-bottom:14px}
+.sec > h2::after{content:" ❦";font-family:var(--pica);font-size:.6em;color:var(--rubro);vertical-align:.15em}
+.muted{color:var(--desb)}
+.ui{font-family:var(--ui)}
+/* filtros escritos */
+.bar{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin:16px 0}
+.chip{font:italic 18px/1.3 var(--body);border:0;background:none;color:var(--tinta2);padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{color:var(--rubro)}
+.chip.on{color:var(--rubro);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.chip .dot{width:7px;height:7px;border-radius:50%}
+.lbl{font:italic 16px/1 var(--body);color:var(--desb);margin-right:2px}
+.pchip{font:italic 16.5px/1.3 var(--body);border:0;background:none;color:var(--tinta2);padding:0;cursor:pointer;text-decoration:underline dotted rgba(140,42,20,.7);text-underline-offset:3px}
+.pchip:hover{color:var(--rubro)}
+.people{display:flex;flex-wrap:wrap;gap:4px 14px}
+/* início */
+.erastrip{display:flex;height:70px;margin-top:12px;mix-blend-mode:multiply}
+.erastrip button{border:0;cursor:pointer;color:#f1e2c2;font:italic 17px/1.1 var(--body);text-align:left;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;opacity:.82}
+.erastrip button:hover{opacity:1}
+.erastrip button span{font-size:14px;opacity:.85}
+.scale{display:flex;justify-content:space-between;font:italic 15px/1 var(--body);color:var(--desb);margin-top:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px 26px;margin-top:16px}
+.tile{text-decoration:none;color:var(--tinta);display:flex;flex-direction:column;gap:2px}
+.tile b{font:400 52px/1 var(--display);color:var(--rubro)}
+.tile span{font:italic 17px/1.3 var(--body);color:var(--tinta2)}
+.tile:hover span{color:var(--rubro)}
+.synopsis{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:30px 40px}
+.syn h3{margin-bottom:6px;font-size:26px}
+.syn ol{margin:8px 0 0;padding-left:22px}
+.syn li{margin:5px 0;font-size:17.5px}
+.cronica-chamada{margin-top:30px;font:italic 21px/1.4 var(--body);color:var(--tinta2)}
+.cronica-chamada a{font-family:var(--display);font-style:normal}
+/* linha do tempo */
+.tl-era{margin-top:34px}
+.tl-era header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:10px 0 8px;margin-bottom:6px;position:sticky;top:0;z-index:5;background:#6b4a2a url(cards/papel.jpg) center/cover fixed}
+.tl-era header .muted{font:italic 16px/1 var(--body)}
+.ev{display:grid;grid-template-columns:170px 1fr;gap:20px;padding:12px 0}
+.ev .yr{font:italic 18px/1.2 var(--body);color:var(--rubro);padding-top:4px}
+.ev .yr .dots{display:flex;gap:4px;margin-top:7px}
+.ev .yr .dots i{width:7px;height:7px;border-radius:50%;display:block;opacity:.8}
+.ev h3{font-size:24px}
+.ev p{margin:3px 0 7px;max-width:72ch;font-size:18px}
+.nacronica{display:inline-block;margin-left:2px;font:italic 16px/1 var(--body);color:var(--rubro);text-decoration:none}
+.nacronica:hover{text-decoration:underline}
+.empty{padding:30px 0;color:var(--desb);font-style:italic}
+/* personagens */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:22px 34px}
+.card{background:none;border:0;padding:0;cursor:pointer;text-align:left;color:var(--tinta);font-family:var(--body);font-size:16.5px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start}
+.card .ret{grid-row:span 3;width:64px;height:82px}
+.card h3{font-size:24px}
+.card:hover h3{color:var(--rubro)}
+.card .meta{font:italic 15px/1.3 var(--body);color:var(--desb);display:flex;gap:4px 10px;flex-wrap:wrap;align-items:center}
+.card p{margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--tinta2)}
+.card .marca{color:var(--rubro);font-style:italic}
+.era-b{font:italic 14.5px/1 var(--body);color:var(--desb)}
+.era-b+.era-b::before{content:"· "}
+/* retrato oval com borda rota, impresso no papel */
+.ret{position:relative;display:block;isolation:isolate;
+  -webkit-mask:var(--oval) center/100% 100% no-repeat;mask:var(--oval) center/100% 100% no-repeat}
+.ret img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:sepia(.2) contrast(1.05)}
+.ret::after{content:"";position:absolute;inset:0;background:url(cards/papel.jpg) -400px -300px/1920px 1080px;mix-blend-mode:multiply;pointer-events:none}
+.ret.vazio{background:rgba(75,48,32,.12)}
+:root{--oval:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.12' numOctaves='5' seed='9'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='3'/%3E%3C/filter%3E%3Cellipse cx='50' cy='50' rx='47.5' ry='47.5' fill='white' filter='url(%23f)'/%3E%3C/svg%3E")}
+/* ficha: uma folha que desliza */
+.scrim{position:fixed;inset:0;background:rgba(30,15,5,.35);z-index:40;display:none}
+.scrim.on{display:block}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(600px,100%);background:#d9bf8f url(cards/papel.jpg) 70% 50%/1920px 1080px;box-shadow:-14px 0 30px rgba(30,15,5,.45);z-index:41;transform:translateX(105%);transition:transform .3s ease;overflow:auto;padding:34px 40px 70px}
+.drawer.on{transform:none}
+.drawer .x{position:sticky;top:0;float:right;background:none;border:0;color:var(--tinta2);font:italic 18px/1 var(--body);cursor:pointer}
+.drawer .x:hover{color:var(--rubro)}
+.drawer .topo{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:end;margin-top:4px}
+.drawer .topo .ret{width:120px;height:154px}
+.drawer h2{font-size:42px;margin-top:4px}
+.drawer .alt{font-style:italic;color:var(--desb);margin:6px 0 10px;font-size:17px}
+.drawer h4{font:italic 19px/1 var(--display);color:var(--rubro);margin:24px 0 8px}
+.drawer ul{margin:0;padding-left:22px}
+.drawer li{margin:5px 0}
+.box{padding:0;border:0;background:none}
+.box.fate{font-style:italic}
+.box.var{font-style:italic;color:var(--tinta2)}
+.mini-ev{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tinta);padding:4px 0;cursor:pointer;font-family:var(--body);font-size:17px}
+.mini-ev b{font-weight:400;font-style:italic;color:var(--rubro);font-size:16px;margin-right:10px}
+.mini-ev:hover{color:var(--rubro)}
+.nacr{display:block;font:italic 17px/1.5 var(--body);color:var(--tinta2);text-decoration:none}
+.nacr:hover{color:var(--rubro)}
+.nacr::before{content:"☞ ";color:var(--rubro);font-style:normal}
+/* genealogias: tinta sobre o papel */
+.treewrap{overflow-x:auto;padding:22px 4px;margin-top:12px}
+.forest{display:flex;flex-direction:column;gap:26px;width:max-content}
+.branch{display:flex;align-items:center}
+.kids{display:flex;flex-direction:column;padding-left:26px;position:relative}
+.kids::before{content:"";position:absolute;left:0;top:50%;width:26px;border-top:1.3px solid rgba(75,48,32,.55)}
+.kids > .branch{position:relative;padding:5px 0 5px 26px}
+.kids > .branch::before{content:"";position:absolute;left:0;top:50%;width:26px;border-top:1.3px solid rgba(75,48,32,.55)}
+.kids > .branch::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.3px solid rgba(75,48,32,.55)}
+.kids > .branch:first-child::after{top:50%}
+.kids > .branch:last-child::after{bottom:50%}
+.kids > .branch:only-child::after{display:none}
+.node{background:none;border:0;padding:2px 4px;font-family:var(--body);font-size:15.5px;max-width:280px;color:var(--tinta);text-align:left;display:grid;grid-template-columns:auto 1fr;gap:0 9px;align-items:center}
+.node .ret{grid-row:span 4;width:38px;height:48px}
+.node > span:not(.ret){grid-column:2}
+.node > .ret{grid-column:1;grid-row:1 / span 4}
+.node.link{cursor:pointer}
+.node .nm{font:400 20px/1.1 var(--display);color:var(--tinta);display:block}
+.node.link .nm{color:var(--rubro)}
+.node.link:hover .nm{text-decoration:underline;text-underline-offset:3px}
+.node .tg{font-size:14px;font-style:italic;color:var(--desb);display:block}
+.node .sp{font-size:15px;color:var(--tinta2);display:block}
+.node .sp button{background:none;border:0;padding:0;color:var(--rubro);cursor:pointer;font:inherit;text-decoration:underline dotted}
+.node.v .nm{text-decoration:underline dashed rgba(91,74,122,.8);text-underline-offset:4px}
+.node .vn{font-size:14px;font-style:italic;color:var(--c-cosmo);display:block;margin-top:2px;white-space:normal}
+/* lore */
+.cards2{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px 34px}
+.lc{background:none;border:0;padding:0}
+.lc.comret{display:grid;grid-template-columns:auto 1fr;gap:2px 14px}
+.lc.comret .ret{grid-row:span 3;width:70px;height:90px}
+.lc h3{font-size:23px}
+.lc h3 a{color:var(--rubro);text-decoration:none}
+.lc p{margin:4px 0 0;font-size:16.5px;color:var(--tinta2)}
+.lc .sub{font:italic 15px/1.3 var(--body);color:var(--desb)}
+.lc.aratar h3::after{content:" ❦";font-family:var(--pica);font-size:.7em;color:var(--rubro)}
+.lc.fallen{opacity:.8}
+.lc .fim{margin-top:6px;font-size:16px;font-style:italic;color:var(--tinta2)}
+.lc .fim::before{content:"Destino. ";color:var(--rubro)}
+.region{margin-top:30px}
+.region h3{color:var(--rubro);margin-bottom:12px;font-size:28px}
+.battle{display:grid;grid-template-columns:120px 1fr;gap:18px;padding:12px 0}
+.battle .n{font:400 40px/1 var(--display);color:var(--rubro)}
+.battle .y{font:italic 15px/1.3 var(--body);color:var(--desb)}
+/* Númenor */
+.gantt{overflow-x:auto;padding:14px 0;mix-blend-mode:multiply}
+.gantt svg{display:block}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font:italic 16px/1 var(--body);color:var(--desb);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin:16px 0}
+.stat b{display:block;font:400 40px/1.05 var(--display);color:var(--rubro)}
+.stat span{font:italic 16px/1.3 var(--body);color:var(--tinta2)}
+.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px 34px}
+.rings .lc{border:0!important}
+/* memória */
+.flash{max-width:720px;padding:20px 0;margin-top:14px;min-height:240px;display:flex;flex-direction:column;gap:16px}
+.flash .q{font-size:21px}
+.flash .a{padding-top:6px}
+.btn{font:italic 19px/1 var(--body);border:0;background:none;color:var(--rubro);padding:0;cursor:pointer}
+.btn.ghost{color:var(--tinta2)}
+.btn:hover{text-decoration:underline;text-underline-offset:4px}
+.score{font:italic 16px/1 var(--body);color:var(--desb)}
+.src{display:grid;grid-template-columns:110px 1fr;gap:16px;padding:10px 0}
+.src .a{font-style:italic;color:var(--rubro)}
+.abbr{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 30px}
+.abbr div{font-size:17px;color:var(--tinta2)}
+.abbr b{color:var(--rubro);font:400 22px/1.2 var(--display);display:block}
+/* biblioteca */
+.lib{display:grid;grid-template-columns:270px 1fr;gap:34px;margin-top:18px;align-items:start}
+.shelf{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:16px;padding-right:6px}
+.shelf h4{font:italic 17px/1 var(--display);color:var(--rubro);margin:0 0 4px}
+.shelf button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tinta);padding:3px 0;cursor:pointer;font-family:var(--body);font-size:17px;line-height:1.3}
+.shelf button small{display:block;font-size:14px;font-style:italic;color:var(--desb)}
+.shelf button:hover,.shelf button.on{color:var(--rubro)}
+.reader{min-width:0;max-width:780px}
+.reader .orig{font-style:italic;color:var(--desb);margin:6px 0 0;font-size:19px}
+.reader .metarow{display:flex;flex-wrap:wrap;gap:4px 20px;font:italic 16px/1.3 var(--body);color:var(--desb);margin:14px 0 6px}
+.reader .metarow b{color:var(--tinta2);font-weight:400}
+.prose p{margin:0;text-indent:1.5em;font-size:19px;line-height:1.6;max-width:70ch;text-align:justify;hyphens:auto}
+.prose p:first-child{text-indent:0}
+.reader > .prose:first-of-type p:first-child::first-letter,.tale .prose p:first-child::first-letter{float:left;font:400 4.4em/.8 var(--pica);color:var(--rubro);margin:.06em .1em 0 0}
+.prose .lk{color:inherit;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline dotted rgba(140,42,20,.7);text-underline-offset:3px}
+.prose .lk:hover{color:var(--rubro)}
+.howto{padding:0 0 0 1.5em;margin:18px 0;font-style:italic}
+.howto p{font-size:17.5px !important}
+.toc{display:flex;flex-wrap:wrap;gap:4px 16px;margin:18px 0 8px}
+.toc a{font:italic 16.5px/1.3 var(--body);text-decoration:none;color:var(--tinta2)}
+.toc a:hover{color:var(--rubro)}
+.chap{margin-top:34px;scroll-margin-top:20px}
+.chap h3{font-size:28px}
+.chap .csub{font:italic 16px/1.2 var(--body);color:var(--rubro);margin:3px 0 12px}
+.notes{margin-top:30px;padding-top:6px}
+.notes li{font-size:16.5px;color:var(--tinta2);margin:4px 0}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:24px 34px;margin-top:18px}
+.lcard{background:none;border:0;padding:0;text-align:left;color:var(--tinta);cursor:pointer;font-family:var(--body);display:flex;flex-direction:column;gap:4px}
+.lcard:hover h3{color:var(--rubro)}
+.lcard h3{font-size:25px}
+.lcard p{margin:0;font-size:16.5px;color:var(--tinta2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lcard .sub{font:italic 15px/1.3 var(--body);color:var(--desb)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:34px;padding-top:10px}
+.pager button{max-width:48%;text-align:left}
+.backlink{background:none;border:0;color:var(--rubro);font:italic 17px/1 var(--body);cursor:pointer;padding:0;margin-bottom:16px}
+/* telas pequenas */
+/* ── páginas wiki ── */
+.pg{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px 52px;align-items:start;max-width:1120px}
+.pg-cab{grid-column:1 / -1;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:end;margin-bottom:6px}
+.pg-cab .ret{width:170px;height:218px}
+.pg-cab h1{font-size:54px;line-height:1}
+.pg-cab .sub{font:italic 21px/1.3 var(--body);color:var(--tinta2);margin-top:8px}
+.pg-cab .alt{font:italic 17px/1.4 var(--body);color:var(--desb);margin-top:8px;max-width:70ch}
+.pg-capa{position:relative;isolation:isolate;margin:0 0 22px;aspect-ratio:21/8;overflow:hidden}
+.pg-capa img{width:100%;height:100%;object-fit:cover;filter:sepia(.25) contrast(1.05)}
+.pg-capa::after,.pg-fig .im::after{content:"";position:absolute;inset:0;background:url(cards/papel.jpg) center/1920px 1080px;mix-blend-mode:multiply;pointer-events:none}
+.pg-main{min-width:0}
+.pg-main .abre{font-size:21px;line-height:1.6;max-width:68ch;margin:0 0 8px;text-align:justify;hyphens:auto}
+.pg-main .abre::first-letter{float:left;font:400 4.4em/.8 var(--pica);color:var(--rubro);margin:.06em .1em 0 0}
+.pg-main h3{font:italic 26px/1.2 var(--display);color:var(--rubro);margin:34px 0 10px}
+.pg-main .prose p{margin-bottom:0}
+.pg-lado{position:sticky;top:24px;font-size:17px;line-height:1.45}
+.pg-lado h4{font:italic 19px/1 var(--display);color:var(--rubro);margin:0 0 10px}
+.pg-lado h4:not(:first-child){margin-top:26px}
+.pg-lado dl{margin:0}
+.pg-lado dt{font:italic 15px/1.2 var(--body);color:var(--desb);margin-top:9px}
+.pg-lado dd{margin:2px 0 0}
+.pg-cab.sem-ret{grid-template-columns:1fr}
+.pg-main .abre .lk{color:inherit;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline dotted rgba(140,42,20,.7);text-underline-offset:3px}
+.pg-main .abre .lk:hover{color:var(--rubro)}
+.pg-lado .toc{display:flex;flex-direction:column;align-items:flex-start}
+.pg-lado .toc button{display:block;background:none;border:0;padding:2px 0;font:italic 17px/1.35 var(--body);color:var(--tinta2);cursor:pointer;text-align:left}
+.pg-lado .toc button:hover{color:var(--rubro)}
+.pg-cits blockquote{margin:0 0 20px;padding:0;max-width:62ch}
+.pg-cits .pt{font:italic 20px/1.5 var(--body)}
+.pg-cits .or{font:italic 16px/1.45 var(--body);color:var(--desb);margin-top:4px}
+.pg-cits .fo{font:15px/1.3 var(--body);color:var(--desb);margin-top:4px}
+.pg-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+.pg-fig{margin:0}
+.pg-fig .im{position:relative;isolation:isolate;aspect-ratio:4/5;overflow:hidden}
+.pg-fig img{width:100%;height:100%;object-fit:cover;filter:sepia(.25) contrast(1.05)}
+.pg-fig figcaption{font:italic 14px/1.3 var(--body);color:var(--desb);margin-top:5px}
+.pg-cron .ce{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:7px 0;font-size:18px;line-height:1.5;max-width:74ch}
+.pg-cron .ca{font:italic 16px/1.6 var(--body);color:var(--rubro)}
+.pg-cron b{font-weight:600}
+.pg-cron .lk{color:inherit;background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline dotted rgba(140,42,20,.7);text-underline-offset:3px}
+@media (max-width:860px){.pg-cron .ce{grid-template-columns:1fr;gap:0}}
+.pg-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px 40px;margin-top:22px}
+.pg-lista button{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--tinta)}
+.pg-lista .ret{grid-row:span 3;width:70px;height:90px}
+.pg-lista h3{font-size:24px}
+.pg-lista .tp{font:italic 15px/1.2 var(--body);color:var(--desb)}
+.pg-lista p{margin:0;font-size:16px;color:var(--tinta2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pg-lista button:hover h3{color:var(--rubro)}
+/* ── mapas ── */
+.mp-eras{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px 28px;margin:22px 0 6px}
+.mp-eras .lbl{display:block;margin-bottom:4px}
+.mp-eras .chip{display:block;text-align:left;font-size:18px;line-height:1.35}
+.mp-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:20px 0 6px}
+.mp-cab h2{font-size:34px}
+.mp-cab .sub{font:italic 18px/1.3 var(--body);color:var(--desb)}
+.mp-intro{max-width:78ch;font-size:18px;color:var(--tinta2);margin:4px 0 14px}
+.mp-grade{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:30px;align-items:start}
+.mp-palco{position:relative;overflow:hidden;touch-action:none;cursor:grab;background:#3a2412;
+  box-shadow:0 0 0 1px rgba(43,26,14,.25),0 10px 28px rgba(43,26,14,.35);user-select:none;-webkit-user-select:none}
+.mp-palco.arrastando{cursor:grabbing}
+.mp-palco::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 50px 8px rgba(40,20,6,.55);z-index:4}
+.mp-mundo{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.mp-mundo img{display:block;width:100%;height:100%;filter:sepia(.18) contrast(1.04);pointer-events:none}
+.mp-mundo .papel{position:absolute;inset:0;background:url(cards/papel.jpg) center/1920px 1080px;mix-blend-mode:multiply;opacity:.55;pointer-events:none}
+.mp-pin{position:absolute;width:0;height:0;border:0;padding:0;background:none;cursor:pointer;z-index:2}
+.mp-pin .g{position:absolute;left:0;top:0;transform:translate(-50%,-50%) scale(var(--iz,1));display:grid;place-items:center;width:24px;height:24px;border-radius:50%;
+  font:15px/1 var(--body);color:var(--tinta);background:radial-gradient(circle,rgba(241,226,194,.95) 45%,rgba(241,226,194,0) 72%);transition:transform .15s}
+.mp-pin[data-k=sombra] .g{color:#1c0f06}
+.mp-pin[data-k=batalha] .g,.mp-pin[data-k=sagrado] .g{color:var(--rubro)}
+.mp-pin[data-k=natureza] .g{color:#3d5458}
+.mp-pin[data-k=reino] .g{color:var(--tinta2);font-size:17px}
+.mp-pin .nm{position:absolute;left:0;top:0;transform:translate(14px,-50%) scale(var(--iz,1));transform-origin:left center;white-space:nowrap;pointer-events:none;
+  font:italic 16px/1 var(--body);color:var(--tinta);text-shadow:0 0 3px #f1e2c2,0 0 6px #f1e2c2,0 0 10px #f1e2c2;opacity:0;transition:opacity .15s}
+.mp-palco.nomes .mp-pin .nm,.mp-pin:hover .nm,.mp-pin:focus-visible .nm,.mp-pin.on .nm,.mp-pin.realce .nm{opacity:1}
+.mp-pin:hover .g,.mp-pin.on .g,.mp-pin.realce .g{transform:translate(-50%,-50%) scale(calc(var(--iz,1)*1.35))}
+.mp-pin.on .g{color:#f1e2c2;background:var(--rubro);box-shadow:0 0 0 2px rgba(241,226,194,.9)}
+.mp-pin.on .nm{color:var(--rubro);font-size:17px}
+.mp-pin.fora{opacity:0;pointer-events:none}
+.mp-pin.oculto{display:none}
+.mp-pin{transition:opacity .25s}
+.mp-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:12px 0 0}
+.mp-ctl .chip{font-size:17px}
+.mp-ano{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:12px 0 0}
+.mp-ano input[type=range]{-webkit-appearance:none;appearance:none;flex:1 1 260px;min-width:180px;height:18px;background:transparent;cursor:pointer}
+.mp-ano input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--tinta2)}
+.mp-ano input[type=range]::-moz-range-track{height:2px;background:var(--tinta2)}
+.mp-ano input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--rubro);margin-top:-6px;border:2px solid #f1e2c2}
+.mp-ano input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--rubro);border:2px solid #f1e2c2}
+.mp-ano .v{font:italic 19px/1 var(--body);color:var(--rubro);min-width:7.5em}
+.mp-cred{font:italic 14.5px/1.4 var(--body);color:var(--desb);margin-top:10px}
+.mp-cred a{color:var(--desb)}
+.mp-lado{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;padding-right:4px}
+.mp-det{min-height:40px;margin-bottom:20px}
+.mp-det h3{font-size:28px;color:var(--rubro)}
+.mp-det .q{font:italic 16px/1.3 var(--body);color:var(--desb);margin:4px 0 8px}
+.mp-det p{margin:0 0 10px;font-size:17px;line-height:1.5}
+.mp-det .lks{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.mp-det .lks a,.mp-det .lks button{font:italic 16.5px/1.3 var(--body);color:var(--rubro);background:none;border:0;padding:0;cursor:pointer;text-decoration:none;text-align:left}
+.mp-det .lks a:hover,.mp-det .lks button:hover{text-decoration:underline}
+.mp-det .vazio{font:italic 16px/1.45 var(--body);color:var(--desb)}
+.mp-leg h4{font:italic 17px/1.2 var(--display);color:var(--tinta2);margin:14px 0 4px;display:flex;gap:8px;align-items:baseline;cursor:pointer;background:none;border:0;padding:0}
+.mp-leg h4 .g{width:18px;text-align:center;font-family:var(--body);font-style:normal}
+.mp-leg h4.desl{opacity:.4;text-decoration:line-through}
+.mp-leg ul{list-style:none;margin:0;padding:0 0 0 26px;columns:1}
+.mp-leg li button{font:16px/1.35 var(--body);color:var(--tinta2);background:none;border:0;padding:1px 0;cursor:pointer;text-align:left}
+.mp-leg li button:hover,.mp-leg li button.on{color:var(--rubro)}
+.mp-leg li.fora button{color:var(--desb);opacity:.5}
+.mp-leg li.oculto{display:none}
+@media (max-width:860px){
+  .mp-grade{grid-template-columns:1fr}
+  .mp-lado{position:static;max-height:none}
+  .mp-cab h2{font-size:28px}
+  .mp-pin .g{width:20px;height:20px;font-size:13px}
+  .mp-eras{grid-template-columns:1fr 1fr;gap:8px 16px}
+  .mp-eras .chip{font-size:16.5px}
+}
+.pg-auto-nota{font:italic 16px/1.4 var(--body);color:var(--desb);margin:8px 0 6px}
+.pg-auto{columns:4 180px;column-gap:28px;margin-bottom:10px}
+.pg-auto button{display:block;background:none;border:0;padding:2px 0;font:17px/1.35 var(--body);color:var(--tinta2);cursor:pointer;text-align:left;break-inside:avoid}
+.pg-auto button:hover{color:var(--rubro)}
+.pg-auto-aviso{font:italic 16px/1.45 var(--body);color:var(--desb);margin:0 0 14px}
+.pg-grupo{grid-column:1/-1;font-size:30px;margin:22px 0 -6px}
+.pg-grupo::after{content:" ❦";font-family:var(--pica);font-size:.55em;color:var(--rubro);vertical-align:.15em}
+.mini-mapa{display:block;text-decoration:none;color:var(--tinta2);margin:6px 0 14px}
+.mini-mapa .mm{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;box-shadow:0 0 0 1px rgba(43,26,14,.25),0 4px 12px rgba(43,26,14,.3)}
+.mini-mapa .mm img{position:absolute;max-width:none;filter:sepia(.2)}
+.mini-mapa .mm::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 22px 4px rgba(40,20,6,.5)}
+.mini-mapa .mm i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--rubro);box-shadow:0 0 0 2px rgba(241,226,194,.95),0 0 10px rgba(140,42,20,.6);z-index:1}
+.mini-mapa .mc{display:block;font:italic 15.5px/1.3 var(--body);margin-top:5px}
+.mini-mapa:hover .mc{color:var(--rubro)}
+.lore-lk{font:italic 15px/1.3 var(--body);margin-top:6px !important}
+a.lk{color:inherit;text-decoration:underline dotted rgba(140,42,20,.7);text-underline-offset:3px}
+a.lk:hover{color:var(--rubro)}
+.leia{display:inline-block;font:italic 18px/1.3 var(--body);color:var(--rubro);text-decoration:none;margin-top:12px}
+.leia::before{content:"☞ ";font-style:normal}
+.leia:hover{text-decoration:underline}
+@media (max-width:860px){.pg{grid-template-columns:1fr}.pg-lado{position:static;grid-row:2}.pg-cab{grid-template-columns:1fr}.pg-cab h1{font-size:40px}}
+@media (max-width:860px){
+  .lib{grid-template-columns:1fr}
+  .shelf{position:static;max-height:none;flex-direction:row;overflow-x:auto;gap:18px}
+  .shelf > div{min-width:220px}
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;top:0;height:auto;z-index:20;flex-direction:column;gap:10px;padding:14px 18px;background:#6b4a2a url(cards/papel.jpg) center/cover fixed}
+  .side .foot,.brand small{display:none}
+  .nav{flex-direction:row;overflow-x:auto;gap:4px 16px;padding-bottom:2px}
+  .nav a{white-space:nowrap}
+  .nav a .ct{display:none}
+  main{padding:24px 16px 60px}
+  .tl-era header{position:static}
+  .ev{grid-template-columns:1fr;gap:4px}
+  .battle,.src{grid-template-columns:1fr;gap:4px}
+}
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="app">
+  <aside class="side">
+    <div class="brand">Crônica dos Dias Antigos<small>da Música à Sociedade do Anel</small></div>
+    <div class="search">
+      <label for="gsearch" class="lbl" style="display:block;margin-bottom:4px">Buscar em tudo</label>
+      <input id="gsearch" type="search" placeholder="Fëanor, Nirnaeth, Nenya…" autocomplete="off">
+      <div class="results" id="gresults" hidden></div>
+    </div>
+    <nav class="nav" id="nav">
+      <a href="#inicio">Início</a>
+      <a href="#linha">Linha do tempo <span class="ct" id="ct-ev"></span></a>
+      <a href="#personagens">Personagens <span class="ct" id="ct-ch"></span></a>
+      <a href="#genealogia">Genealogias <span class="ct" id="ct-tr"></span></a>
+      <a href="#mapas">Mapas <span class="ct" id="ct-mp"></span></a>
+      <a href="#biblioteca">Biblioteca <span class="ct" id="ct-bk"></span></a>
+      <a href="#lendas">Lendas <span class="ct" id="ct-lg"></span></a>
+      <a href="#paginas">Páginas <span class="ct" id="ct-pg"></span></a>
+      <a href="#lore">Lore</a>
+      <a href="#numenor">Númenor e os Anéis</a>
+      <a href="#memoria">Modo memória</a>
+      <a href="#fontes">Fontes e notas</a>
+      <a class="cronica" href="cards/index.html">A Crônica em cards ↗</a>
+    </nav>
+    <div class="foot">Baseado em O Silmarillion, Contos Inacabados, Apêndices de O Senhor dos Anéis e A História da Terra-média. Datas da Primeira Era vêm dos Anais e são aproximadas.</div>
+  </aside>
+
+  <main>
+  <!-- INÍCIO -->
+  <section class="view" id="v-inicio">
+    <div class="eyebrow">Guia de consulta</div>
+    <h1>Os Dias Antigos, do canto dos Ainur à queda de Sauron</h1>
+    <p class="lede">Um guia para lembrar o que acontece antes de O Senhor dos Anéis: a criação, os Anos das Árvores, as guerras de Beleriand, Númenor e a forja dos Anéis. Há resumos de todos os livros, lendas recontadas por extenso, linha do tempo, genealogias e fichas de personagens. Clique em qualquer nome para abrir a ficha.</p>
+
+    <p class="cronica-chamada">Para ler a história em ordem, página a página, com ilustrações, mapas e glossário, abra <a href="cards/index.html">a Crônica em cards</a>.</p>
+    <div class="sec">
+      <h2>A escala das Eras do Sol</h2>
+      <p class="muted ui" style="margin:0">Largura proporcional à duração em anos solares. Os Anos das Árvores vêm antes e usam outra contagem.</p>
+      <div class="erastrip" id="erastrip"></div>
+      <div class="scale"><span>P.E. 1</span><span>S.E. 1</span><span>T.E. 1</span><span>Quarta Era</span></div>
+    </div>
+
+    <div class="sec">
+      <h2>O que tem aqui</h2>
+      <div class="tiles" id="tiles"></div>
+    </div>
+
+    <div class="sec">
+      <h2>A história em quatro atos</h2>
+      <div class="synopsis">
+        <div class="syn"><div class="eyebrow">Antes do Sol</div><h3>Luz e roubo</h3><ol>
+          <li>Ilúvatar cria os Ainur; a Música dá forma ao mundo, e Melkor a perturba.</li>
+          <li>As Lâmpadas caem; os Valar se retiram a Aman e Yavanna canta as Duas Árvores.</li>
+          <li>Os Elfos despertam em Cuiviénen e a maioria vai a Aman na Grande Jornada. Os Sindar ficam com Thingol e Melian.</li>
+          <li>Fëanor cria as Silmarils. Melkor e Ungoliant matam as Árvores, ele mata Finwë e rouba as joias.</li>
+          <li>O Juramento, o Fratricídio, a Profecia de Mandos, Losgar. Os Noldor voltam à Terra-média.</li></ol></div>
+        <div class="syn"><div class="eyebrow">Primeira Era</div><h3>A guerra das Joias</h3><ol>
+          <li>Sol e Lua nascem. Os Noldor fundam reinos: Hithlum, Nargothrond, Gondolin, Himring.</li>
+          <li>O Cerco de Angband dura quase 400 anos, até a Bragollach (455).</li>
+          <li>Beren e Lúthien recuperam uma Silmaril (466). Finrod morre por Beren.</li>
+          <li>A Nirnaeth (472) destrói a aliança. A maldição de Húrin cai sobre Túrin e Nienor.</li>
+          <li>Caem Nargothrond, Doriath e Gondolin. Eärendil leva a Silmaril a Valinor; a Guerra da Ira encerra o reinado de Morgoth.</li></ol></div>
+        <div class="syn"><div class="eyebrow">Segunda Era</div><h3>A ilha e os Anéis</h3><ol>
+          <li>Elros funda Númenor (32); Gil-galad reina em Lindon.</li>
+          <li>Sauron, como Annatar, engana os ferreiros de Eregion. Celebrimbor forja os Três.</li>
+          <li>Sauron forja o Um (c. 1600) e arrasa Eregion; Elrond funda Imladris.</li>
+          <li>Númenor salva Lindon, mas se corrompe pelo medo da morte.</li>
+          <li>Sauron corrompe Ar-Pharazôn, Númenor afunda (3319), e a Última Aliança derruba Sauron (3441).</li></ol></div>
+        <div class="syn"><div class="eyebrow">Terceira Era</div><h3>O desfecho</h3><ol>
+          <li>Isildur perde o Anel no Anduin (T.E. 2).</li>
+          <li>Os Istari chegam (c. 1000); Círdan dá Narya a Gandalf.</li>
+          <li>O Um é destruído (3019). Galadriel e Elrond partem com os Portadores (3021).</li>
+          <li>Arwen faz a escolha de Lúthien, e a linha de Elros e a de Elrond se reúnem.</li></ol></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LINHA DO TEMPO -->
+  <section class="view" id="v-linha">
+    <div class="eyebrow">Cronologia</div>
+    <h1>Linha do tempo</h1>
+    <p class="lede">Do Antes do Tempo ao fim da Terceira Era, com detalhe até a festa de Bilbo, em 3001. Os pontos de cor indicam o tipo de evento, e o ☞ leva à página da Crônica em cards.</p>
+    <div class="bar" id="tl-eras"><span class="lbl">Era</span></div>
+    <div class="bar" id="tl-cats"><span class="lbl">Tipo</span></div>
+    <div class="bar"><input class="field" id="tl-q" type="search" placeholder="Filtrar por palavra ou nome (ex.: Silmaril, Túrin, Gondolin)" style="max-width:480px"><span class="score" id="tl-count"></span></div>
+    <div id="tl-list"></div>
+  </section>
+
+  <!-- PERSONAGENS -->
+  <section class="view" id="v-personagens">
+    <div class="eyebrow">Quem é quem</div>
+    <h1>Personagens</h1>
+    <p class="lede">Cada ficha traz nomes alternativos, o essencial da história, o destino e as variações entre os textos de Tolkien quando elas importam.</p>
+    <div class="bar" id="ch-groups"><span class="lbl">Povo</span></div>
+    <div class="bar" id="ch-eras"><span class="lbl">Era</span></div>
+    <div class="bar"><input class="field" id="ch-q" type="search" placeholder="Nome ou epíteto (ex.: Mão de Prata, Felagund)" style="max-width:420px"><span class="score" id="ch-count"></span></div>
+    <div class="grid" id="ch-grid"></div>
+  </section>
+
+  <!-- GENEALOGIA -->
+  <section class="view" id="v-genealogia">
+    <div class="eyebrow">Linhagens</div>
+    <h1>Genealogias</h1>
+    <p class="lede">Nomes em vermelho abrem a ficha. Nomes sublinhados em traço marcam pontos em que os textos de Tolkien discordam.</p>
+    <div class="bar" id="tr-tabs"></div>
+    <h2 id="tr-title" style="margin-top:10px"></h2>
+    <p class="muted" id="tr-sub" style="margin:4px 0 0;max-width:72ch"></p>
+    <div class="treewrap"><div class="forest" id="tr-body"></div></div>
+  </section>
+
+  <!-- BIBLIOTECA -->
+  <section class="view" id="v-biblioteca">
+    <div class="eyebrow">Os livros</div>
+    <h1>Biblioteca</h1>
+    <p class="lede">Todos os livros do legendário, do Silmarillion aos doze volumes da História da Terra-média: como surgiram, o que contêm e o que se conta em cada parte, em resumos escritos em prosa. Nomes sublinhados abrem a ficha do personagem.</p>
+    <div class="lib"><nav class="shelf" id="shelf" aria-label="Livros"></nav><article class="reader" id="reader"></article></div>
+  </section>
+
+  <!-- LENDAS -->
+  <section class="view" id="v-lendas">
+    <div class="eyebrow">Recontadas</div>
+    <h1>Lendas</h1>
+    <div id="lendas-body"></div>
+  </section>
+
+  <!-- PÁGINAS (wiki) -->
+  <section class="view" id="v-paginas">
+    <div class="eyebrow">Para ler com calma</div>
+    <h1>Páginas</h1>
+    <div id="paginas-body"></div>
+  </section>
+  <section class="view" id="v-pagina"><div id="pagina-body"></div></section>
+
+  <!-- MAPAS -->
+  <section class="view view-larga" id="v-mapas">
+    <div class="eyebrow">Atlas</div>
+    <h1>Mapas</h1>
+    <div id="mapas-body"></div>
+  </section>
+
+  <!-- LORE -->
+  <section class="view" id="v-lore">
+    <div class="eyebrow">O mundo</div>
+    <h1>Lore</h1>
+    <div class="bar" id="lore-tabs"></div>
+    <div id="lore-body"></div>
+  </section>
+
+  <!-- NÚMENOR -->
+  <section class="view" id="v-numenor">
+    <div class="eyebrow">Segunda Era</div>
+    <h1>Númenor e os Anéis de Poder</h1>
+    <p class="lede">Os 25 governantes da linha de Elros ao longo de 3.287 anos e a história dos Anéis, que corre em paralelo na Terra-média.</p>
+    <div class="stats" id="nu-stats"></div>
+    <div class="sec" style="margin-top:20px">
+      <h2>Reinados de Númenor</h2>
+      <p class="muted ui" style="margin:0 0 10px">Datas da lista dos Contos Inacabados. Passe o mouse sobre uma barra para ver as datas.</p>
+      <div class="gantt" id="gantt"></div>
+      <div class="legend"><span><i style="background:var(--silver)"></i>Rei</span><span><i style="background:var(--gold)"></i>Rainha Regente</span><span><i style="background:var(--ember)"></i>Título em adûnaico (a partir de 2899)</span><span><i style="background:var(--c-numenor);opacity:.5"></i>Eventos da Terra-média</span></div>
+    </div>
+    <div class="sec">
+      <h2>Os Anéis de Poder</h2>
+      <div class="rings" id="rings"></div>
+    </div>
+    <div class="sec">
+      <h2>Marcos da Segunda Era</h2>
+      <div id="nu-events"></div>
+    </div>
+  </section>
+
+  <!-- MEMÓRIA -->
+  <section class="view" id="v-memoria">
+    <div class="eyebrow">Revisão</div>
+    <h1>Modo memória</h1>
+    <p class="lede">Cartões para testar o que você lembra. Escolha o tipo, pense na resposta e revele.</p>
+    <div class="bar" id="fl-modes"></div>
+    <div class="flash" id="flash"></div>
+  </section>
+
+  <!-- FONTES -->
+  <section class="view" id="v-fontes">
+    <div class="eyebrow">Notas</div>
+    <h1>Fontes e notas de leitura</h1>
+    <p class="lede">Tolkien reescreveu essas histórias por mais de 50 anos e morreu sem publicar O Silmarillion. Por isso muitos detalhes têm mais de uma versão. Este guia segue o Silmarillion publicado e indica as variantes importantes.</p>
+    <div class="sec"><h2>Abreviações</h2><div class="abbr">
+      <div><b>A.Á.</b>Anos das Árvores. Cada um equivale a cerca de 10 anos solares (9,582 nos cálculos tardios).</div>
+      <div><b>P.E.</b>Primeira Era (dos Anos do Sol), c. 590 anos.</div>
+      <div><b>S.E.</b>Segunda Era, 3441 anos.</div>
+      <div><b>T.E.</b>Terceira Era, 3021 anos.</div>
+      <div><b>c.</b>Data aproximada ou reconstruída a partir dos Anais.</div>
+    </div></div>
+    <div class="sec"><h2>Obras</h2><div id="src-list"></div></div>
+    <div class="sec"><h2>Variantes importantes</h2><div id="var-list"></div></div>
+  </section>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Ficha do personagem" aria-hidden="true"></aside>
+
+<script src="chars.js"></script>
+<script src="timeline.js"></script>
+<script src="trees.js"></script>
+<script src="lore.js"></script>
+<script src="books_silm.js"></script>
+<script src="books_outros.js"></script>
+<script src="lendas.js"></script>
+<script src="ligacoes.js"></script>
+<script src="wiki.js"></script>
+<script src="wiki_eventos.js"></script>
+<script src="wiki_lugares.js"></script>
+<script src="wiki_pessoas2.js"></script>
+<script src="wiki_mais.js"></script>
+<script src="cards/cards.js"></script>
+<script src="cards/arte/creditos.js"></script>
+<script src="mapas.js"></script>
+<script src="wiki_auto.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const CH=window.CHARS, EV=window.EVENTS, TR=window.TREES, L=window.LORE, ERAS=window.ERAS;
+const byId=Object.fromEntries(CH.map(c=>[c.id,c]));
+const CATS={cosmo:"Cosmologia",guerra:"Guerra",reino:"Reinos",vida:"Vidas e mortes",sombra:"Juramentos, traições e maldições",artefato:"Artefatos",numenor:"Númenor",aneis:"Anéis"};
+const GROUPS={"Ainur":"var(--c-cosmo)","Elfos":"var(--gold)","Meio-elfos":"var(--sea)","Homens":"var(--c-vida)","Anões":"#c99a6b","Hobbits":"#8a9a4a","Criaturas":"var(--ember)"};
+const ERA_SHORT={A:"Árvores","1":"1ª Era","2":"2ª Era","3":"3ª Era"};
+
+/* ── ligações com a Crônica em cards (ligacoes.js) ── */
+const CARDS=window.CARDS||[], RET=window.RETRATOS||{}, ARTE=window.ARTE||{}, EVC=window.EVENTO_CARD||{};
+const cardPorId=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const textoCard=c=>[c.t,c.sub,c.intro,...(c.p||[]),...(c.fatos||[]).flat(),...((c.figuras||[]).map(f=>f.n+" "+f.d)),...((c.pinos||[]).map(p=>p.n+" "+p.d))].filter(Boolean).join(" ");
+const TXTC=CARDS.map(c=>({c,t:textoCard(c)}));
+function primeiroNome(n){return String(n||"").split(/[\s,\/()]+/)[0];}
+function retrato(n,cls=""){const s=RET[primeiroNome(n)];return s&&ARTE[s]?`<span class="ret ${cls}"><img src="cards/arte/${s}.jpg" alt="${esc(ARTE[s].titulo)}, de ${esc(ARTE[s].artista)}" loading="lazy"></span>`:"";}
+function cardsDe(c){const nomes=[...new Set([c.n.split(",")[0],...c.n.split(" / "),primeiroNome(c.n)])].filter(x=>x&&x.length>=4&&!["Míriel","Nimloth"].includes(x)||x==="Eru");
+  const re=new RegExp("(?<![\\p{L}])("+nomes.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![\\p{L}])","u");
+  return TXTC.filter(o=>re.test(o.t)).map(o=>o.c);}
+const linkCard=c=>`<a class="nacr" href="cards/index.html#${c.id}">${esc(c.t)}</a>`;
+
+/* ── estrelas ── */
+(function stars(){
+  const cv=$("#stars"),cx=cv.getContext("2d");
+  function draw(){cv.width=innerWidth;cv.height=innerHeight;cx.clearRect(0,0,cv.width,cv.height);
+    let seed=7;const r=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+    const n=Math.round(cv.width*cv.height/5200);
+    for(let i=0;i<n;i++){const x=r()*cv.width,y=r()*cv.height,s=r();cx.fillStyle=s>.97?"rgba(227,184,98,.9)":"rgba(201,213,236,"+(.15+s*.5)+")";cx.beginPath();cx.arc(x,y,s>.985?1.4:.7,0,6.283);cx.fill();}}
+  draw();addEventListener("resize",draw);
+})();
+
+/* ── contadores ── */
+$("#ct-ev").textContent=EV.length;$("#ct-ch").textContent=CH.length;$("#ct-tr").textContent=TR.length;$("#ct-bk").textContent=window.BOOKS.length;$("#ct-lg").textContent=window.LENDAS.length;
+
+/* ── início ── */
+(function home(){
+  const parts=[["1","Primeira Era",590,"#8c2a14"],["2","Segunda Era",3441,"#2f5566"],["3","Terceira Era",3021,"#6a4e34"]];
+  const tot=parts.reduce((a,p)=>a+p[2],0);
+  $("#erastrip").innerHTML=parts.map(p=>`<button style="flex:${p[2]/tot};background:${p[3]}" data-era="${p[0]}" title="Ver ${p[1]} na linha do tempo">${p[1]}<span>${p[2].toLocaleString("pt-BR")} anos</span></button>`).join("");
+  $("#erastrip").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tlState.eras=new Set([b.dataset.era]);location.hash="linha";renderTL();});
+  const nLug=L.lugares.reduce((a,r)=>a+r.itens.length,0);
+  const tiles=[["biblioteca",window.BOOKS.length,"livros e volumes resumidos"],["lendas",window.LENDAS.length,"lendas recontadas por extenso"],["linha",EV.length,"eventos na linha do tempo"],["personagens",CH.length,"fichas de personagens"],["genealogia",TR.length,"árvores genealógicas"],["lore",L.valar.length+L.maiar.length,"Valar e Maiar"],["lore",nLug,"lugares"],["lore",L.artefatos.length,"artefatos"],["numenor",L.reis.length,"governantes de Númenor"]];
+  $("#tiles").innerHTML=tiles.map(t=>`<a class="tile" href="#${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></a>`).join("");
+})();
+
+/* ── gaveta ── */
+const drawer=$("#drawer"),scrim=$("#scrim");
+function evsFor(id){return EV.filter(e=>e.p.includes(id)).sort(sortEv);}
+function sortEv(a,b){const o={A:0,"1":1,"2":2,"3":3};return o[a.e]-o[b.e]||a.s-b.s;}
+function openChar(id){
+  const c=byId[id];if(!c)return;
+  const rel=(c.rel||[]).filter(r=>byId[r]).map(r=>`<button class="pchip" data-char="${r}">${esc(byId[r].n)}</button>`).join(" ");
+  const evs=evsFor(id);
+  const nc=cardsDe(c);
+  drawer.innerHTML=`<button class="x" id="dx">fechar</button>
+  <div class="topo">${retrato(c.n)}<div><div class="eyebrow">${esc(c.g)}, ${esc(c.povo)}</div>
+  <h2>${esc(c.n)}</h2></div></div>
+  ${c.alt?`<div class="alt">${esc(c.alt)}</div>`:""}
+  ${wkDaFicha[c.id]?`<div>${leia(wkDaFicha[c.id])}</div>`:""}
+  <div class="meta ui" style="display:flex;gap:6px;flex-wrap:wrap">${c.eras.map(e=>`<span class="era-b">${ERA_SHORT[e]}</span>`).join("")}</div>
+  <h4>Resumo</h4><p style="margin:0">${esc(c.resumo)}</p>
+  ${c.fatos&&c.fatos.length?`<h4>O que se sabe</h4><ul>${c.fatos.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
+  ${c.destino&&c.destino!=="—"?`<h4>Destino</h4><div class="box fate">${esc(c.destino)}</div>`:""}
+  ${c.var?`<h4>Variação textual</h4><div class="box var">${esc(c.var)}</div>`:""}
+  ${rel?`<h4>Ligações</h4><div style="display:flex;flex-wrap:wrap;gap:6px">${rel}</div>`:""}
+  ${nc.length?`<h4>Na Crônica em cards</h4>${nc.map(linkCard).join("")}`:""}
+  ${(()=>{const l=pinosDaFicha(c.id);return l.length?`<h4>No mapa</h4>${listaPinos(l)}`:"";})()}
+  ${evs.length?`<h4>Na linha do tempo (${evs.length})</h4>${evs.map(e=>`<button class="mini-ev" data-ev="${esc(e.t)}"><b>${esc(e.y)}</b>${esc(e.t)}</button>`).join("")}`:""}`;
+  drawer.classList.add("on");scrim.classList.add("on");drawer.setAttribute("aria-hidden","false");drawer.scrollTop=0;
+  $("#dx").focus();
+}
+function closeDrawer(){drawer.classList.remove("on");scrim.classList.remove("on");drawer.setAttribute("aria-hidden","true");}
+scrim.addEventListener("click",closeDrawer);
+addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer();});
+document.addEventListener("click",e=>{
+  if(e.target.id==="dx"){closeDrawer();return;}
+  const ch=e.target.closest("[data-char]");if(ch){e.preventDefault();openChar(ch.dataset.char);return;}
+  const ev=e.target.closest("[data-ev]");if(ev){closeDrawer();goEvent(ev.dataset.ev);}
+});
+function goEvent(title){tlState.eras=new Set(["A","1","2","3"]);tlState.cats=new Set();$("#tl-q").value=title;tlState.q=title;location.hash="linha";renderTL();window.scrollTo(0,0);}
+
+/* ── linha do tempo ── */
+const tlState={eras:new Set(["A","1","2","3"]),cats:new Set(),q:""};
+function chipRow(el,items,state,key,dotFn){
+  el.insertAdjacentHTML("beforeend",items.map(([k,v])=>`<button class="chip" data-k="${k}">${dotFn?`<span class="dot" style="background:${dotFn(k)}"></span>`:""}${esc(v)}</button>`).join(""));
+  el.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const s=state[key];s.has(b.dataset.k)?s.delete(b.dataset.k):s.add(b.dataset.k);syncChips(el,s);state.render();});
+}
+function syncChips(el,s){el.querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",s.has(b.dataset.k)));}
+tlState.render=()=>renderTL();
+chipRow($("#tl-eras"),["A","1","2","3"].map(k=>[k,ERAS[k].nome]),tlState,"eras"); // ordem explícita: o JS põe chaves numéricas antes de "A"
+chipRow($("#tl-cats"),Object.entries(CATS),tlState,"cats",k=>`var(--c-${k})`);
+$("#tl-q").addEventListener("input",e=>{tlState.q=e.target.value;renderTL();});
+function renderTL(){
+  syncChips($("#tl-eras"),tlState.eras);syncChips($("#tl-cats"),tlState.cats);
+  const q=norm(tlState.q);
+  const list=EV.filter(e=>tlState.eras.has(e.e)&&(!tlState.cats.size||e.c.some(c=>tlState.cats.has(c)))&&(!q||norm(e.t+" "+e.d+" "+e.y+" "+e.p.map(p=>byId[p]?byId[p].n+" "+byId[p].alt:"").join(" ")).includes(q))).sort(sortEv);
+  $("#tl-count").textContent=`${list.length} de ${EV.length} eventos`;
+  if(!list.length){$("#tl-list").innerHTML=`<div class="empty">Nenhum evento com esses filtros. Tente marcar mais Eras ou limpar o texto.</div>`;return;}
+  let html="",cur=null;
+  for(const e of list){
+    if(e.e!==cur){if(cur!==null)html+="</div>";cur=e.e;html+=`<div class="tl-era"><header><h2>${ERAS[e.e].nome}</h2><span class="muted">${ERAS[e.e].sub}</span></header>`;}
+    html+=`<article class="ev"><div class="yr">${esc(e.y)}<div class="dots">${e.c.map(c=>`<i style="background:var(--c-${c})" title="${CATS[c]}"></i>`).join("")}</div></div>
+    <div><h3>${esc(e.t)}</h3><p>${esc(e.d)}${EVC[e.t]&&cardPorId[EVC[e.t]]?` <a class="nacronica" href="cards/index.html#${EVC[e.t]}">☞ ler na Crônica</a>`:""}${wkDoEvento[e.t]?` <a class="nacronica" href="#p-${wkDoEvento[e.t].id}">☞ página completa</a>`:""}${mapaEv(e.t)}</p><div class="people">${e.p.filter(p=>byId[p]).map(p=>`<button class="pchip" data-char="${p}">${esc(byId[p].n)}</button>`).join("")}</div></div></article>`;
+  }
+  $("#tl-list").innerHTML=html+"</div>";
+}
+
+/* ── personagens ── */
+const chState={groups:new Set(),eras:new Set(),q:""};
+chState.render=()=>renderCH();
+chipRow($("#ch-groups"),Object.keys(GROUPS).map(g=>[g,g]),chState,"groups",g=>GROUPS[g]);
+chipRow($("#ch-eras"),["A","1","2","3"].map(k=>[k,ERA_SHORT[k]]),chState,"eras");
+$("#ch-q").addEventListener("input",e=>{chState.q=e.target.value;renderCH();});
+function renderCH(){
+  const q=norm(chState.q);
+  const list=CH.filter(c=>(!chState.groups.size||chState.groups.has(c.g))&&(!chState.eras.size||c.eras.some(e=>chState.eras.has(e)))&&(!q||norm(c.n+" "+c.alt+" "+c.povo).includes(q)));
+  $("#ch-count").textContent=`${list.length} de ${CH.length}`;
+  $("#ch-grid").innerHTML=list.length?list.map(c=>`<button class="card" data-char="${c.id}">${retrato(c.n)||'<span class="ret vazio"></span>'}<h3>${esc(c.n)}</h3>
+    <div class="meta"><span>${esc(c.povo)}</span>${c.eras.map(e=>`<span class="era-b">${ERA_SHORT[e]}</span>`).join("")}${cardsDe(c).length?'<span class="marca">na Crônica</span>':""}${wkDaFicha[c.id]?'<span class="marca">página completa</span>':""}</div>
+    <p>${esc(c.resumo)}</p></button>`).join(""):`<div class="empty" style="grid-column:1/-1">Nenhum personagem com esses filtros.</div>`;
+}
+
+/* ── genealogias ── */
+let trKey=TR[0].key;
+$("#tr-tabs").innerHTML=TR.map(t=>`<button class="chip" data-k="${t.key}">${esc(t.nome)}</button>`).join("");
+$("#tr-tabs").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;trKey=b.dataset.k;renderTree();});
+function nodeHTML(n){
+  const link=n.id&&byId[n.id];
+  const sp=n.sp?`<span class="sp">⚭ ${n.spid&&byId[n.spid]?`<button data-char="${n.spid}">${esc(n.sp)}</button>`:esc(n.sp)}</span>`:"";
+  const inner=`${retrato(n.n)}<span class="nm">${esc(n.n)}</span>${n.tag?`<span class="tg">${esc(n.tag)}</span>`:""}${n.m?`<span class="tg">${esc(n.m)}</span>`:""}${sp}${n.v?`<span class="vn">${esc(n.v)}</span>`:""}`;
+  const cls="node"+(link?" link":"")+(n.v?" v":"");
+  const box=link?`<div class="${cls}" role="button" tabindex="0" data-char="${n.id}">${inner}</div>`:`<div class="${cls}">${inner}</div>`;
+  return `<div class="branch">${box}${n.ch&&n.ch.length?`<div class="kids">${n.ch.map(nodeHTML).join("")}</div>`:""}</div>`;
+}
+function renderTree(){
+  const t=TR.find(x=>x.key===trKey);
+  $("#tr-tabs").querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",b.dataset.k===trKey));
+  $("#tr-title").textContent=t.nome;$("#tr-sub").textContent=t.sub;
+  $("#tr-body").innerHTML=t.roots.map(nodeHTML).join("");
+}
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".node.link")){e.preventDefault();openChar(e.target.dataset.char);}});
+
+/* ── lore ── */
+const LT={cosmo:"Valar e Maiar",lugares:"Lugares",artefatos:"Artefatos",batalhas:"Batalhas e guerras",conceitos:"Conceitos-chave"};
+let loreKey="cosmo",artCat="Todos";
+$("#lore-tabs").innerHTML=Object.entries(LT).map(([k,v])=>`<button class="chip" data-k="${k}">${v}</button>`).join("");
+$("#lore-tabs").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;loreKey=b.dataset.k;renderLore();});
+function renderLore(){
+  $("#lore-tabs").querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",b.dataset.k===loreKey));
+  const B=$("#lore-body");let h="";
+  if(loreKey==="cosmo"){
+    h+=`<p class="lede">Os Ainur são os espíritos criados por Ilúvatar antes do mundo. Os que desceram a Arda se dividem em Valar (os Poderes) e Maiar (espíritos menores que os servem). Os oito maiores Valar são os Aratar, marcados com ❦.</p>
+    <div class="sec"><h2>Os Valar</h2><div class="cards2">${L.valar.map(v=>`<div class="lc ${retrato(v.n)?"comret":""} ${v.aratar?"aratar":""} ${v.caido?"fallen":""}">${retrato(v.n)}<h3>${v.id?`<a href="#" data-char="${v.id}">${esc(v.n)}</a>`:esc(v.n)}</h3><div class="sub">${v.aratar?"Aratar · ":""}${v.sp!=="—"?"cônjuge: "+esc(v.sp):"sem cônjuge"}</div><p>${esc(v.r)}</p></div>`).join("")}</div></div>
+    <div class="sec"><h2>Maiar importantes</h2><div class="cards2">${L.maiar.map(m=>`<div class="lc ${retrato(m.n)?"comret":""}">${retrato(m.n)}<h3>${m.id?`<a href="#" data-char="${m.id}">${esc(m.n)}</a>`:esc(m.n)}</h3><p>${esc(m.d)}</p></div>`).join("")}</div></div>`;
+  } else if(loreKey==="lugares"){
+    h+=L.lugares.map(r=>`<div class="region"><h3>${esc(r.reg)}</h3><div class="cards2">${r.itens.map(loreLugar).join("")}</div></div>`).join("");
+  } else if(loreKey==="artefatos"){
+    const cats=["Todos",...new Set(L.artefatos.map(a=>a.cat))];
+    h+=`<div class="bar" id="art-cats">${cats.map(c=>`<button class="chip ${c===artCat?"on":""}" data-k="${c}">${c}</button>`).join("")}</div>
+    <div class="cards2">${L.artefatos.filter(a=>artCat==="Todos"||a.cat===artCat).map(a=>`<div class="lc"><div class="sub">${esc(a.cat)}</div><h3>${esc(a.n)}</h3><p>${esc(a.d)}</p><div class="fim">${esc(a.fim)}</div></div>`).join("")}</div>`;
+  } else if(loreKey==="batalhas"){
+    h+=`<p class="lede">O Silmarillion numera cinco grandes batalhas de Beleriand antes da Guerra da Ira. Abaixo estão elas, mais os conflitos da Segunda Era.</p>`+L.batalhas.map(b=>`<div class="battle"><div><div class="n">${esc(b.num)}</div><div class="y">${esc(b.y)}</div></div><div><h3>${esc(b.n)}</h3><p style="margin:4px 0 0">${esc(b.d)}</p></div></div>`).join("");
+  } else {
+    h+=`<div class="cards2" style="margin-top:12px">${L.conceitos.map(c=>`<div class="lc"><h3>${esc(c.n)}</h3><p>${esc(c.d)}</p></div>`).join("")}</div>`;
+  }
+  B.innerHTML=h;
+  const ac=$("#art-cats");if(ac)ac.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;artCat=b.dataset.k;renderLore();});
+}
+
+/* ── Númenor ── */
+(function numenor(){
+  const R=L.reis, reigns=R.filter(r=>r[2]>r[1]).map(r=>r[2]-r[1]);
+  const first=reigns.slice(0,12),last=reigns.slice(-12),avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
+  const longest=R.filter(r=>r[2]>r[1]).reduce((a,r)=>(r[2]-r[1])>(a[2]-a[1])?r:a);
+  $("#nu-stats").innerHTML=[[R.length,"governantes, de Elros a Ar-Pharazôn"],[3,"Rainhas Regentes"],[avg(first)+" anos","reinado médio dos 12 primeiros"],[avg(last)+" anos","reinado médio dos 12 últimos"],[(longest[2]-longest[1])+" anos",`reinado mais longo (${longest[0]})`]]
+    .map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+  const W=900,rowH=21,top=30,left=150,H=top+R.length*rowH+70,max=3441,x=y=>left+(y/max)*(W-left-20);
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Reinados de Númenor de S.E. 32 a 3319" font-family="EB Garamond, serif">`;
+  for(let t=0;t<=3500;t+=500){if(t>max)break;s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${top-6}" y2="${top+R.length*rowH}" stroke="rgba(75,48,32,.35)" stroke-dasharray="2 4"/><text x="${x(t)}" y="${top-12}" fill="#6a4e34" font-size="13" text-anchor="middle">${t}</text>`;}
+  R.forEach((r,i)=>{const y=top+i*rowH;const col=r[3]?"#8c2a14":(r[0].startsWith("Ar-")?"#9a5a1a":"#4b3020");const w=Math.max(3,x(r[2])-x(r[1]));
+    s+=`<text x="${left-8}" y="${y+14}" fill="${r[3]?"#8c2a14":"#2b1a0e"}" font-size="14" text-anchor="end">${i+1}. ${esc(r[0])}</text><rect x="${x(r[1])}" y="${y+4}" width="${w}" height="${rowH-8}" rx="3" fill="${col}"><title>${esc(r[0])}: S.E. ${r[1]}–${r[2]}${r[2]>r[1]?` (${r[2]-r[1]} anos)`:" (não reinou)"}</title></rect>`;});
+  const marks=[[1600,"O Um"],[1697,"Eregion cai"],[3262,"Sauron em Númenor"],[3319,"Queda"]];
+  const yb=top+R.length*rowH+18;
+  marks.forEach(([t,l],i)=>{s+=`<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${yb}" stroke="#2f4f80" stroke-opacity=".6"/><text x="${x(t)}" y="${yb+14+(i%2)*14}" fill="#2f4f80" font-size="13" text-anchor="middle">${t}, ${l}</text>`;});
+  s+=`</svg>`;$("#gantt").innerHTML=s;
+  const rings=[["Os Três","Narya, Nenya e Vilya. Feitos só por Celebrimbor e nunca tocados por Sauron. Na Segunda Era: Vilya e Narya com Gil-galad (Narya logo a Círdan), Nenya com Galadriel. Vilya passa a Elrond.","var(--c-artefato)"],
+    ["Os Sete","Feitos em Eregion com ajuda de Annatar. Sauron os deu aos senhores Anões, que não se tornaram espectros, mas ficaram mais gananciosos. Segundo o povo de Durin, o anel de sua casa veio dos próprios ferreiros élficos, e não de Sauron.","#c99a6b"],
+    ["Os Nove","Dados a Homens mortais, reis, feiticeiros e guerreiros, três deles senhores númenóreanos. Viraram os Nazgûl, que aparecem por volta de S.E. 2251.","var(--ember)"],
+    ["O Um","Forjado por Sauron no Orodruin c. 1600 para controlar os outros. Ele perdeu o Anel para Isildur em 3441, mas não pôde ser destruído enquanto o Anel existisse.","var(--c-aneis)"]];
+  $("#rings").innerHTML=rings.map(r=>`<div class="lc" style="border-top:2px solid ${r[2]}"><h3>${r[0]}</h3><p>${esc(r[1])}</p></div>`).join("");
+  const ne=EV.filter(e=>e.e==="2").sort(sortEv);
+  $("#nu-events").innerHTML=ne.map(e=>`<article class="ev"><div class="yr">${esc(e.y)}<div class="dots">${e.c.map(c=>`<i style="background:var(--c-${c})" title="${CATS[c]}"></i>`).join("")}</div></div><div><h3>${esc(e.t)}</h3><p>${esc(e.d)}</p><div class="people">${e.p.filter(p=>byId[p]).map(p=>`<button class="pchip" data-char="${p}">${esc(byId[p].n)}</button>`).join("")}</div></div></article>`).join("");
+})();
+
+/* ── memória ── */
+const FL={quem:"Quem é?",quando:"Quando foi?",destino:"Que fim levou?",artefato:"Que objeto é esse?"};
+let flMode="quem",flCur=null,flShown=false,score={ok:0,no:0};
+$("#fl-modes").innerHTML=Object.entries(FL).map(([k,v])=>`<button class="chip" data-k="${k}">${v}</button>`).join("");
+$("#fl-modes").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;flMode=b.dataset.k;nextCard();});
+function maskName(text,c){let t=text;const names=[c.n,...c.n.split(/[\s\/]+/)].concat((c.alt||"").split(/[;,()]/).map(s=>s.trim().split(" ")[0])).filter(w=>w&&w.length>3);
+  names.forEach(n=>{t=t.split(n).join("▇▇▇");});return t;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function nextCard(){
+  $("#fl-modes").querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",b.dataset.k===flMode));
+  flShown=false;
+  if(flMode==="quem"){const c=pick(CH.filter(c=>c.resumo.length>60));flCur={q:maskName(c.resumo,c),a:`<h3>${esc(c.n)}</h3><p class="muted" style="margin:4px 0 0">${esc(c.alt||c.povo)}</p>`,id:c.id};}
+  else if(flMode==="quando"){const e=pick(EV);flCur={q:`<h3>${esc(e.t)}</h3>`,a:`<h3 style="color:var(--gold)">${esc(e.y)}</h3><p style="margin:4px 0 0">${ERAS[e.e].nome}. ${esc(e.d)}</p>`};}
+  else if(flMode==="destino"){const c=pick(CH.filter(c=>c.destino&&c.destino!=="—"));flCur={q:`<h3>${esc(c.n)}</h3><p class="muted" style="margin:4px 0 0">${esc(c.povo)}</p>`,a:`<p style="margin:0">${esc(c.destino)}</p>`,id:c.id};}
+  else {const a=pick(L.artefatos);flCur={q:`<p style="margin:0">${esc(a.d.replace(a.n,"▇▇▇"))}</p>`,a:`<h3>${esc(a.n)}</h3><p style="margin:4px 0 0">${esc(a.fim)}</p>`};}
+  renderFlash();
+}
+function renderFlash(){
+  $("#flash").innerHTML=`<div class="eyebrow">${FL[flMode]}</div><div class="q">${flMode==="quem"?`<p style="margin:0">${esc(flCur.q)}</p>`:flCur.q}</div>
+  ${flShown?`<div class="a">${flCur.a}${flCur.id?`<p style="margin:10px 0 0"><button class="pchip" data-char="${flCur.id}">Abrir ficha</button></p>`:""}</div>
+  <div class="bar" style="margin:0"><button class="btn" id="fl-ok">Eu sabia</button><button class="btn ghost" id="fl-no">Não lembrava</button><span class="score">Acertos ${score.ok} · Erros ${score.no}</span></div>`
+  :`<div class="bar" style="margin:0"><button class="btn" id="fl-show">Revelar resposta</button><button class="btn ghost" id="fl-skip">Pular</button><span class="score">Acertos ${score.ok} · Erros ${score.no}</span></div>`}`;
+}
+$("#flash").addEventListener("click",e=>{
+  if(e.target.id==="fl-show"){flShown=true;renderFlash();}
+  else if(e.target.id==="fl-skip")nextCard();
+  else if(e.target.id==="fl-ok"){score.ok++;nextCard();}
+  else if(e.target.id==="fl-no"){score.no++;nextCard();}
+});
+
+/* ── fontes ── */
+$("#src-list").innerHTML=L.fontes.map(f=>`<div class="src"><div class="a">${esc(f.a)}</div><div><h3>${esc(f.t)}</h3><p style="margin:4px 0 0">${esc(f.d)}</p></div></div>`).join("");
+$("#var-list").innerHTML=CH.filter(c=>c.var).map(c=>`<div class="src"><div class="a"><button class="pchip" data-char="${c.id}">${esc(c.n)}</button></div><div><p style="margin:0">${esc(c.var)}</p></div></div>`).join("");
+
+/* ── links automáticos de nomes ── */
+const BK=window.BOOKS, LG=window.LENDAS;
+// ligações da Biblioteca e das Lendas com a Crônica em cards (D-014)
+const LENDA_CARD={cuivienen:"despertar",melian:"thingol-e-melian",silmarils:"silmarils",maedhros:"maedhros","beren-luthien":"beren-luthien",hurin:"turin",nauglamir:"ruina-doriath",gondolin:"queda-gondolin",earendil:"earendil",athrabeth:"edain",aldarion:"aldarion-erendis",aneis:"forja-dos-aneis",akallabeth:"akallabeth","ultima-alianca":"ultima-alianca"};
+const BOOK_CARD={"filhos-hurin":"turin","beren-luthien":"beren-luthien","queda-gondolin":"queda-gondolin","queda-numenor":"numenor-erguida",hobbit:"gandalf-e-thorin","senhor-aneis":"festa-de-despedida","contos-inacabados":"tuor-voronwe"};
+const SILM_CARD={"Ainulindalë":"musica-dos-ainur","Valaquenta":"valar","1":"primeira-guerra","2":"aule-e-os-anoes","3":"despertar","4":"thingol-e-melian","5":"eldamar","6":"feanor","7":"silmarils","8":"escurecimento","9":"juramento","10":"sindar","11":"sol-e-lua","12":"despertar-homens","13":"maedhros","14":"mapa-beleriand","15":"nargothrond-gondolin","16":"maeglin","17":"edain","18":"bragollach","19":"beren-luthien","20":"nirnaeth","21":"turin","22":"ruina-doriath","23":"queda-gondolin","24":"earendil","Akallabêth":"numenor-erguida","Dos Anéis de Poder e da Terceira Era":"annatar"};
+const naCronica=id=>id&&cardPorId[id]?` <a class="nacronica" href="cards/index.html#${id}">☞ ler na Crônica</a>`:"";
+const ALIAS={};
+const SKIP=new Set(["Míriel","Nimloth"]);
+CH.forEach(c=>c.n.split(" / ").forEach(part=>{part=part.trim();ALIAS[part]=c.id;const w=part.split(/[\s,]+/)[0];if(w.length>=3&&!SKIP.has(w)&&!ALIAS[w])ALIAS[w]=c.id;}));
+Object.assign(ALIAS,{"Thingol":"thingol","Elwë":"thingol","Morgoth":"melkor","Felagund":"finrod","Aegnor":"angrod","Amras":"amrod","Elurín":"elured","Annatar":"sauron","Níniel":"nienor","Tinúviel":"luthien","Turambar":"turin","Mormegil":"turin","Aldarion":"aldarion","Ancalimë":"ancalime","Atanamir":"tar-atanamir","Minastir":"tar-minastir","Pharazôn":"ar-pharazon","Ar-Pharazôn":"ar-pharazon","Ereinion":"gil-galad","Lúthien":"luthien","Elendil":"elendil","Ilúvatar":"eru"});
+SKIP.forEach(k=>delete ALIAS[k]);
+const LSKIP=new Set(["Lórien","Túna"]); // Lórien também é o jardim de Irmo
+(window.WIKI||[]).filter(w=>w.tipo==="lugar").forEach(w=>[w.t,...(w.nomes||[])].forEach(n=>{if(n&&!LSKIP.has(n)&&!ALIAS[n])ALIAS[n]="p:"+w.id;}));
+const aliasRe=new RegExp("(?<![\\p{L}\\-])("+Object.keys(ALIAS).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![\\p{L}])","gu");
+function linkify(t,pre){const seen=new Set(pre||[]);return esc(t).replace(aliasRe,(m)=>{const id=ALIAS[m];if(!id||seen.has(id))return m;seen.add(id);return id.startsWith("p:")?`<a class="lk" href="#p-${id.slice(2)}">${m}</a>`:`<button class="lk" data-char="${id}">${m}</button>`;});}
+const paras=a=>(a||[]).map(t=>`<p>${linkify(t)}</p>`).join("");
+
+/* ── biblioteca ── */
+let bookId="silmarillion";
+(function shelf(){
+  const groups=[...new Set(BK.map(b=>b.grupo))];
+  $("#shelf").innerHTML=groups.map(g=>`<div><h4>${esc(g)}</h4>${BK.filter(b=>b.grupo===g).map(b=>`<button data-book="${b.id}">${esc(b.titulo)}<small>${esc(b.ano)}</small></button>`).join("")}</div>`).join("");
+  $("#shelf").addEventListener("click",e=>{const b=e.target.closest("[data-book]");if(!b)return;location.hash="livro-"+b.dataset.book;});
+})();
+function renderBook(){
+  const b=BK.find(x=>x.id===bookId)||BK[0];
+  $("#shelf").querySelectorAll("[data-book]").forEach(x=>x.classList.toggle("on",x.dataset.book===b.id));
+  const toc=b.partes.length>3?`<nav class="toc" aria-label="Partes">${b.partes.map((p,i)=>`<a href="#livro-${b.id}" data-jump="ch-${i}">${esc(p.t)}</a>`).join("")}</nav>`:"";
+  $("#reader").innerHTML=`<div class="eyebrow">${esc(b.grupo)}</div><h2 style="font-size:40px">${esc(b.titulo)}</h2><p class="orig">${esc(b.original)}</p>
+  <div class="metarow"><span>Publicado em <b>${esc(b.ano)}</b></span><span>Edição <b>${esc(b.ed)}</b></span><span>Tipo <b>${esc(b.tipo)}</b></span><span>Período <b>${esc(b.eras)}</b></span></div>
+  <div class="prose">${paras(b.intro)}</div>${BOOK_CARD[b.id]?`<p>${naCronica(BOOK_CARD[b.id])}</p>`:""}
+  ${b.contexto&&b.contexto.length?`<div class="howto prose">${paras(b.contexto)}</div>`:""}
+  ${toc}
+  ${b.partes.map((p,i)=>`<section class="chap" id="ch-${i}"><h3>${esc(p.t)}${b.id==="silmarillion"?naCronica(SILM_CARD[p.t.split(" · ")[0]]):""}</h3>${p.sub?`<div class="csub">${esc(p.sub)}</div>`:""}<div class="prose">${paras(p.p)}</div></section>`).join("")}
+  ${b.notas&&b.notas.length?`<div class="notes"><h4 class="lbl">Notas</h4><ul>${b.notas.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`:""}`;
+}
+$("#reader").addEventListener("click",e=>{const a=e.target.closest("[data-jump]");if(!a)return;e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});
+
+/* ── lendas ── */
+let lendaId=null;
+function renderLendas(){
+  const B=$("#lendas-body");
+  if(!lendaId){
+    B.innerHTML=`<p class="lede">As grandes histórias da Primeira e da Segunda Era, recontadas em prosa a partir dos textos de Tolkien, na ordem em que acontecem. Cada uma indica de onde vem.</p>
+    <div class="lgrid">${LG.map(l=>`<button class="lcard" data-lenda="${l.id}"><span class="sub">${esc(l.era)}</span><h3>${esc(l.t)}</h3><p>${esc(l.txt[0])}</p><span class="sub">${l.txt.length} parágrafos · ${Math.max(1,Math.round(l.txt.join(" ").split(/\s+/).length/220))} min de leitura</span></button>`).join("")}</div>`;
+    return;
+  }
+  const i=LG.findIndex(l=>l.id===lendaId),l=LG[i],prev=LG[i-1],next=LG[i+1];
+  B.innerHTML=`<article class="reader tale" style="margin-top:14px"><button class="backlink" data-lenda="">← Todas as lendas</button>
+  <div class="eyebrow">${esc(l.era)}</div><h2 style="font-size:42px">${esc(l.t)}</h2>
+  <div class="metarow"><span>Fontes <b>${esc(l.fonte)}</b></span>${naCronica(LENDA_CARD[l.id])}</div>
+  <div class="prose" style="margin-top:18px">${paras(l.txt)}</div>
+  <h4 class="lbl" style="margin-top:24px">Personagens desta lenda</h4><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${l.p.filter(x=>byId[x]).map(x=>`<button class="pchip" data-char="${x}">${esc(byId[x].n)}</button>`).join("")}</div>
+  <div class="pager">${prev?`<button class="btn ghost" data-lenda="${prev.id}">← ${esc(prev.t)}</button>`:"<span></span>"}${next?`<button class="btn ghost" data-lenda="${next.id}">${esc(next.t)} →</button>`:""}</div></article>`;
+}
+$("#lendas-body").addEventListener("click",e=>{const b=e.target.closest("[data-lenda]");if(!b)return;location.hash=b.dataset.lenda?"lenda-"+b.dataset.lenda:"lendas";});
+
+/* ── busca global ── */
+const IDX=[...CH.map(c=>({k:"Personagem",t:c.n,s:c.n+" "+c.alt+" "+c.povo,go:()=>openChar(c.id)})),
+  ...EV.map(e=>({k:"Evento · "+e.y,t:e.t,s:e.t+" "+e.d,go:()=>goEvent(e.t)})),
+  ...L.valar.map(v=>({k:"Vala",t:v.n,s:v.n+" "+v.r,go:()=>{loreKey="cosmo";location.hash="lore";renderLore();}})),
+  ...L.lugares.flatMap(r=>r.itens.map(i=>({k:"Lugar · "+r.reg,t:i.n,s:i.n+" "+i.d,go:()=>{loreKey="lugares";location.hash="lore";renderLore();}}))),
+  ...L.artefatos.map(a=>({k:"Artefato",t:a.n,s:a.n+" "+a.d,go:()=>{loreKey="artefatos";artCat="Todos";location.hash="lore";renderLore();}})),
+  ...L.conceitos.map(a=>({k:"Conceito",t:a.n,s:a.n+" "+a.d,go:()=>{loreKey="conceitos";location.hash="lore";renderLore();}})),
+  ...BK.map(b=>({k:"Livro · "+b.ano,t:b.titulo,s:b.titulo+" "+b.original+" "+b.intro.join(" "),go:()=>{location.hash="livro-"+b.id;}})),
+  ...BK.flatMap(b=>b.partes.map((p,i)=>({k:"Capítulo · "+b.titulo,t:p.t+(p.sub?" — "+p.sub:""),s:p.t+" "+(p.sub||"")+" "+p.p.join(" "),go:()=>{location.hash="livro-"+b.id;setTimeout(()=>{const el=document.getElementById("ch-"+i);if(el)el.scrollIntoView();},60);}}))),
+  ...LG.map(l=>({k:"Lenda · "+l.era,t:l.t,s:l.t+" "+l.fonte+" "+l.txt.join(" "),go:()=>{location.hash="lenda-"+l.id;}}))
+].map(o=>({...o,nt:norm(o.t),ns:norm(o.s)}));
+const gin=$("#gsearch"),gres=$("#gresults");let gList=[];
+gin.addEventListener("input",()=>{const q=norm(gin.value.trim());if(q.length<2){gres.hidden=true;return;}
+  gList=IDX.filter(o=>o.ns.includes(q)).sort((a,b)=>(b.nt.includes(q)-a.nt.includes(q))||(b.nt.startsWith(q)-a.nt.startsWith(q))).slice(0,14);
+  gres.innerHTML=gList.length?gList.map((o,i)=>`<button data-i="${i}"><span class="k">${esc(o.k)}</span>${esc(o.t)}</button>`).join(""):`<div style="padding:10px;font-family:var(--ui);font-size:14px;color:var(--muted)">Nada encontrado.</div>`;gres.hidden=false;});
+gres.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;gres.hidden=true;gList[+b.dataset.i].go();});
+document.addEventListener("click",e=>{if(!e.target.closest(".search"))gres.hidden=true;});
+
+/* ── páginas wiki (wiki.js) ── */
+const WK=window.WIKI||[], wkPorId=Object.fromEntries(WK.map(w=>[w.id,w]));
+const wkDaFicha=Object.fromEntries(WK.filter(w=>w.ficha).map(w=>[w.ficha,w]));
+const wkDoEvento={};WK.forEach(w=>(w.evs||[]).forEach(t=>{wkDoEvento[t]=wkDoEvento[t]||w;}));
+/* ── ligações entre páginas, fichas, linha do tempo e mapas ── */
+const mpSlug=s=>norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const LUGAR_NOME={};WK.filter(w=>w.tipo==="lugar").forEach(w=>[w.t,...(w.nomes||[])].forEach(n=>{LUGAR_NOME[norm(n)]=w;}));
+const lugarDoPino=(p,m)=>LUGAR_NOME[norm(p.n)]||(m&&m.lugar&&wkPorId[m.lugar])||null;
+const TODOS_PINOS=(window.MAPAS||[]).flatMap(m=>m.pinos.map((p,i)=>({m,p,i})));
+const PINO_NOME={};TODOS_PINOS.forEach(o=>{const k=norm(o.p.n);if(!PINO_NOME[k])PINO_NOME[k]=o;});
+function pinosDe(w){return TODOS_PINOS.filter(o=>w.tipo==="lugar"?lugarDoPino(o.p)===w:(o.p.p===w.id||(w.ficha&&o.p.f===w.ficha)));}
+function pinosDaFicha(id){const w=wkDaFicha[id];return TODOS_PINOS.filter(o=>o.p.f===id||(w&&o.p.p===w.id));}
+function pinosDoEvento(t){return TODOS_PINOS.filter(o=>o.p.ev===t);}
+const hrefPino=o=>`#mapa-${o.m.id}-${mpSlug(o.p.n)}`;
+function miniMapa(o){const a=ARTE[o.m.img]||{w:4,h:3},k=3,top=50-o.p.y*k*(a.h/a.w)*(4/3);
+  return `<a class="mini-mapa" href="${hrefPino(o)}"><span class="mm"><img src="cards/arte/${o.m.img}.jpg" alt="" loading="lazy" style="width:${k*100}%;left:calc(50% - ${(o.p.x*k).toFixed(2)}%);top:${top.toFixed(2)}%"><i></i></span><span class="mc">${esc(o.p.n)}, em ${esc(o.m.t)}</span></a>`;}
+const listaPinos=l=>l.map(o=>`<a class="nacr" href="${hrefPino(o)}">${esc(o.p.n)}, em ${esc(o.m.t)}</a>`).join("");
+function mapaEv(t){const l=pinosDoEvento(t);return l.length?` <a class="nacronica" href="${hrefPino(l[0])}">☞ no mapa</a>`:"";}
+function loreLugar(i){const partes=i.n.split(/\s*(?:\/|\(|\)|,|\se\s)\s*/).filter(Boolean);
+  const w=partes.map(x=>LUGAR_NOME[norm(x)]).find(Boolean),o=partes.map(x=>PINO_NOME[norm(x)]).find(Boolean)||(w?[w.t,...(w.nomes||[])].map(x=>PINO_NOME[norm(x)]).find(Boolean):null);
+  const lk=[w?`<a href="#p-${w.id}">ler a página</a>`:"",o?`<a href="${hrefPino(o)}">ver no mapa</a>`:""].filter(Boolean).join(" · ");
+  return `<div class="lc"><h3>${w?`<a href="#p-${w.id}">${esc(i.n)}</a>`:esc(i.n)}</h3><p>${esc(i.d)}</p>${lk?`<p class="lore-lk">${lk}</p>`:""}</div>`;}
+let paginaId=null;
+const leia=w=>w?`<a class="leia" href="#p-${w.id}">ler a página completa</a>`:"";
+function wkTitulo(w){return w.tipo==="pessoa"&&byId[w.ficha]?byId[w.ficha].n:w.t;}
+function wkResumo(w){return w.tipo==="pessoa"&&byId[w.ficha]?byId[w.ficha].resumo:w.abre;}
+function wkCards(w){const ex=(w.cards||[]).map(id=>cardPorId[id]).filter(Boolean);
+  const extra=w.tipo==="pessoa"&&byId[w.ficha]?cardsDe(byId[w.ficha]).filter(c=>!ex.includes(c)):[];
+  return {centrais:ex,outros:extra};}
+function wkIcone(w){
+  if(w.tipo==="pessoa"){const r=retrato(wkTitulo(w));if(r)return r;}
+  const s=w.arte||((w.cards||[]).map(id=>cardPorId[id]).find(c=>c&&c.arte)||{}).arte;
+  return s&&ARTE[s]?`<span class="ret"><img src="cards/arte/${s}.jpg" alt="${esc(ARTE[s].titulo)}" loading="lazy"></span>`:'<span class="ret vazio"></span>';
+}
+function renderPaginas(){
+  const ord={pessoa:0,lugar:1,evento:2};
+  const l=WK.filter(w=>!w.auto).sort((a,b)=>ord[a.tipo]-ord[b.tipo]);
+  const au=t=>WK.filter(w=>w.auto&&w.tipo===t).sort((a,b)=>wkTitulo(a).localeCompare(wkTitulo(b),"pt"));
+  const lista=(t,tit)=>{const a=au(t);return a.length?`<h2 class="pg-grupo">${tit}</h2><p class="pg-auto-nota">Páginas curtas, montadas a partir das fichas, dos mapas e do Lore. Ganham texto próprio aos poucos.</p><div class="pg-auto">${a.map(w=>`<button data-pg="${w.id}">${esc(wkTitulo(w))}</button>`).join("")}</div>`:"";};
+  $("#paginas-body").innerHTML=`<p class="lede">Páginas longas sobre as pessoas e os acontecimentos que mais pesam na história. Cada uma conta a vida ou o acontecimento em ordem e traz os nomes, as fontes, as passagens conferidas dos livros e as ligações para a Crônica em cards e para a linha do tempo. São ${l.length} escritas por enquanto, e mais ${WK.length-l.length} curtas, montadas a partir do que o guia já tem.</p>
+  <div class="pg-lista">${l.map((w,i)=>(i===0||l[i-1].tipo!==w.tipo?`<h2 class="pg-grupo">${{pessoa:"Pessoas",lugar:"Lugares",evento:"Acontecimentos"}[w.tipo]}</h2>`:"")+`<button data-pg="${w.id}">${wkIcone(w)}<h3>${esc(wkTitulo(w))}</h3><span class="tp">${w.tipo==="pessoa"?esc(byId[w.ficha]?byId[w.ficha].povo:""):(w.tipo==="lugar"?"lugar, ":"acontecimento, ")+esc(w.quando||"")}</span><p>${esc(wkResumo(w))}</p></button>`).join("")}</div>${lista("pessoa","Outras pessoas")}${lista("lugar","Outros lugares")}`;
+}
+$("#paginas-body").addEventListener("click",e=>{const b=e.target.closest("[data-pg]");if(b)location.hash="p-"+b.dataset.pg;});
+function renderPagina(){
+  const w=wkPorId[paginaId],B=$("#pagina-body");
+  if(!w){B.innerHTML=`<button class="backlink" data-ir="paginas">← Todas as páginas</button><div class="empty">Esta página ainda não existe.</div>`;return;}
+  const c=w.tipo==="pessoa"?byId[w.ficha]:null;
+  const {centrais,outros}=wkCards(w);
+  const evs=c?evsFor(c.id):(w.evs||[]).map(t=>EV.find(e=>e.t===t)).filter(Boolean);
+  const pessoas=c?(c.rel||[]).filter(r=>byId[r]):(w.p||[]).filter(r=>byId[r]);
+  const todas=centrais.flatMap(k=>(k.cits||[]).map(x=>({...x,card:k})));
+  const nomesP=c?[...new Set([primeiroNome(c.n),...(w.nomes||[])])].filter(x=>x.length>=4):[];
+  const doTema=nomesP.length?todas.filter(x=>nomesP.some(n=>(x.txt+" "+(x.orig||"")).includes(n)||x.card.id===w.id)):todas;
+  const cits=(doTema.length>=2?doTema:todas).slice(0,6);
+  const capa=w.tipo!=="pessoa"?(w.arte||(centrais[0]&&centrais[0].arte)):null;
+  const pins=pinosDe(w);
+  const imgs=[...new Set(centrais.flatMap(k=>[k.arte,...(k.galeria||[])]).filter(s=>s&&ARTE[s]))].filter(s=>s!==capa).slice(0,9);
+  const toc=[...w.secoes.map(s=>s.t)];
+  if(cits.length)toc.push("Nas palavras de Tolkien");
+  if(w.etim&&w.etim.length)toc.push("Os nomes");
+  if(imgs.length)toc.push("Imagens");
+  if(evs.length)toc.push("Cronologia");
+  toc.push("Fontes");
+  if(w.variacoes&&w.variacoes.length)toc.push("Variações dos textos");
+  let k=0;const h3=t=>`<h3 id="pg-s${k++}">${esc(t)}</h3>`;
+  const eu=c?[c.id,"p:"+w.id]:["p:"+w.id];const par=a=>(a||[]).map(t=>`<p>${linkify(t,eu)}</p>`).join("");
+  const corpo=w.secoes.map(s=>h3(s.t)+`<div class="prose">${par(s.p)}</div>`).join("");
+  B.innerHTML=`<button class="backlink" data-ir="paginas">← Todas as páginas</button>
+  <article class="pg">
+    <header class="pg-cab${c&&retrato(c.n)?"":" sem-ret"}">${c?retrato(c.n):""}<div>
+      <div class="eyebrow">${c?esc(c.g)+", "+esc(c.povo):(w.tipo==="lugar"?"Lugar, ":"Acontecimento, ")+esc(w.quando||"")}</div>
+      <h1>${esc(wkTitulo(w))}</h1>${w.sub?`<div class="sub">${esc(w.sub)}</div>`:""}
+      ${c&&c.alt?`<div class="alt">${esc(c.alt)}</div>`:""}</div></header>
+    <div class="pg-main">
+      ${w.auto?`<p class="pg-auto-aviso">Página curta, montada a partir ${w.tipo==="pessoa"?"da ficha":"dos mapas e do Lore"} do guia. O texto longo ainda não foi escrito.</p>`:""}
+      ${capa&&ARTE[capa]?`<figure class="pg-capa"><img src="cards/arte/${capa}.jpg" alt="${esc(ARTE[capa].titulo)}, de ${esc(ARTE[capa].artista)}"></figure>`:""}
+      <p class="abre">${linkify(w.abre,eu)}</p>
+      ${corpo}
+      ${cits.length?h3("Nas palavras de Tolkien")+`<div class="pg-cits">${cits.map(x=>`<blockquote><div class="pt">«${esc(x.txt)}»</div>${x.orig?`<div class="or">${esc(x.orig)}</div>`:""}<div class="fo">${esc(x.fonte||"")}. No card <a href="cards/index.html#${x.card.id}">${esc(x.card.t)}</a>.</div></blockquote>`).join("")}</div>`:""}
+      ${w.etim&&w.etim.length?h3("Os nomes")+`<dl class="pg-etim">${w.etim.map(([n,d])=>`<dt><b>${esc(n)}</b></dt><dd>${esc(d)}</dd>`).join("")}</dl>`:""}
+      ${imgs.length?h3("Imagens")+`<div class="pg-gal">${imgs.map(s=>`<figure class="pg-fig"><span class="im"><img src="cards/arte/${s}.jpg" alt="${esc(ARTE[s].titulo)}" loading="lazy"></span><figcaption>${esc(ARTE[s].titulo)}, de ${esc(ARTE[s].artista)}</figcaption></figure>`).join("")}</div>`:""}
+      ${evs.length?h3("Cronologia")+`<div class="pg-cron">${evs.map(e=>`<div class="ce"><div class="ca">${esc(e.y)}</div><div><b>${esc(e.t)}.</b> ${linkify(e.d,eu)}</div></div>`).join("")}</div>`:""}
+      ${h3("Fontes")}<ul>${(w.fontes||[]).map(f=>`<li>${esc(f)}</li>`).join("")}</ul>
+      ${w.variacoes&&w.variacoes.length?h3("Variações dos textos")+`<div class="prose">${paras(w.variacoes)}</div>`:""}
+    </div>
+    <aside class="pg-lado">
+      <h4>Em poucas linhas</h4><dl>${(w.quadro||[]).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>
+      ${pins.length?`<h4>No mapa</h4>${w.tipo==="lugar"?pins.slice(0,2).map(miniMapa).join("")+listaPinos(pins.slice(2)):listaPinos(pins)}`:""}
+      <h4>Nesta página</h4><div class="toc">${toc.map((t,i)=>`<button data-sec="pg-s${i}">${esc(t)}</button>`).join("")}</div>
+      ${centrais.length?`<h4>Na Crônica em cards</h4>${linkCard(centrais.find(k=>k.id===w.id)||centrais[0])}`:""}
+      ${pessoas.length?`<h4>${c?"Ligações":(w.tipo==="lugar"?"Quem viveu ou passou por lá":"Quem esteve lá")}</h4><div style="display:flex;flex-wrap:wrap;gap:4px 12px">${pessoas.map(r=>`<button class="pchip" data-char="${r}">${esc(byId[r].n)}</button>`).join("")}</div>`:""}
+    </aside>
+  </article>`;
+}
+$("#pagina-body").addEventListener("click",e=>{
+  const s=e.target.closest("[data-sec]");if(s){const el=document.getElementById(s.dataset.sec);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return;}
+  const b=e.target.closest("[data-ir]");if(b)location.hash=b.dataset.ir;});
+WK.filter(w=>!(w.auto&&w.tipo==="pessoa")).forEach(w=>{const s=wkTitulo(w)+" "+(w.nomes||[]).join(" ")+" "+(w.sub||"");IDX.unshift({k:"Página",t:wkTitulo(w),s,nt:norm(wkTitulo(w)),ns:norm(s),go:()=>{location.hash="p-"+w.id;}});});
+$("#ct-pg").textContent=WK.filter(w=>!w.auto).length;
+
+/* ── mapas (mapas.js) ── */
+const MP=window.MAPAS||[], MPC=window.MAPA_CATS||{};
+const mpPorId=Object.fromEntries(MP.map(m=>[m.id,m]));
+const mp={id:MP.length?MP[0].id:null, sel:null, ano:null, nomes:false, deslig:new Set(), z:1, tx:0, ty:0, w:0, h:0};
+function mpAnoTxt(m,a){return m.escala?m.escala.rot+" "+a:String(a);}
+function mpQuando(m,p){
+  if(!m.escala||(p.de==null&&p.ate==null))return "";
+  const r=m.escala.rot;
+  if(p.de!=null&&p.ate!=null)return p.de===p.ate?`${r} ${p.de}`:`de ${r} ${p.de} a ${p.ate}`;
+  if(p.de!=null)return `a partir de ${r} ${p.de}`;
+  return `até ${r} ${p.ate}`;}
+function mpVisivel(p){if(mp.ano==null)return true;return (p.de==null||p.de<=mp.ano)&&(p.ate==null||p.ate>=mp.ano);}
+function renderMapas(){
+  const m=mpPorId[mp.id]||MP[0];if(!m){$("#mapas-body").innerHTML="";return;}
+  mp.id=m.id;
+  const grupos=[...new Set(MP.map(x=>x.era))];
+  const a=ARTE[m.img]||{};
+  const cats=Object.keys(MPC).filter(k=>m.pinos.some(p=>p.k===k));
+  const card=m.card&&cardPorId[m.card];
+  $("#mapas-body").innerHTML=`<p class="lede">Os mapas da história em ordem, da forma do mundo à Terceira Era. Arraste para mover, use a roda do mouse ou o gesto de pinça para aproximar, e clique num lugar para ler sobre ele. Os mapas são fan arts, com o crédito embaixo de cada um.</p>
+  <div class="mp-eras">${grupos.map(g=>`<div><span class="lbl">${esc(g)}</span>${MP.filter(x=>x.era===g).map(x=>`<button class="chip${x.id===m.id?" on":""}" data-mapa="${x.id}">${esc(x.t)}</button>`).join("")}</div>`).join("")}</div>
+  <div class="mp-cab"><h2>${esc(m.t)}</h2><span class="sub">${esc(m.sub||"")}</span></div>
+  <p class="mp-intro">${esc(m.intro||"")}</p>
+  <div class="mp-grade">
+    <div>
+      <div class="mp-palco${mp.nomes?" nomes":""}" id="mp-palco" style="aspect-ratio:${a.w||4}/${a.h||3}">
+        <div class="mp-mundo" id="mp-mundo"><img src="cards/arte/${m.img}.jpg" alt="${esc(a.titulo||m.t)}${a.artista?", de "+esc(a.artista):""}" draggable="false"><div class="papel"></div>
+        ${m.pinos.map((p,i)=>`<button class="mp-pin" data-i="${i}" data-k="${p.k}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(p.n)}"><span class="g">${MPC[p.k]?MPC[p.k].g:"●"}</span><span class="nm">${esc(p.n)}</span></button>`).join("")}</div>
+      </div>
+      <div class="mp-ctl"><button class="chip" data-z="mais">aproximar</button><button class="chip" data-z="menos">afastar</button><button class="chip" data-z="tudo">ver o mapa inteiro</button><button class="chip${mp.nomes?" on":""}" data-z="nomes">mostrar todos os nomes</button></div>
+      ${m.escala?`<div class="mp-ano"><span class="lbl">Ano</span><input type="range" id="mp-ano" min="${m.escala.min}" max="${m.escala.max}" step="1" value="${mp.ano??m.escala.max}" aria-label="Ano no mapa"><span class="v" id="mp-ano-v">${mp.ano==null?"arraste para escolher":esc(mpAnoTxt(m,mp.ano))}</span><button class="chip${mp.ano==null?" on":""}" data-z="todas">todas as épocas</button></div>`:""}
+      <div class="mp-cred">Mapa: ${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener">«${esc(a.titulo||"")}»</a>`:esc(a.titulo||"")}${a.artista?`, de ${a.perfil?`<a href="${esc(a.perfil)}" target="_blank" rel="noopener">${esc(a.artista)}</a>`:esc(a.artista)}`:""}.${card?` Na Crônica em cards: ${linkCard(card)}.`:""}</div>
+    </div>
+    <aside class="mp-lado">
+      <div class="mp-det" id="mp-det"></div>
+      <div class="mp-leg">${cats.map(k=>`<h4 data-cat="${k}" class="${mp.deslig.has(k)?"desl":""}" role="button" tabindex="0"><span class="g">${MPC[k].g}</span>${esc(MPC[k].n)}</h4><ul>${m.pinos.map((p,i)=>p.k===k?`<li data-li="${i}"><button data-i="${i}">${esc(p.n)}</button></li>`:"").join("")}</ul>`).join("")}</div>
+    </aside>
+  </div>`;
+  mpMedir(true);mpFiltrar();mpDetalhe();
+}
+function mpMedir(reset){
+  const palco=$("#mp-palco");if(!palco)return;
+  mp.w=palco.clientWidth;mp.h=palco.clientHeight;
+  const mundo=$("#mp-mundo");mundo.style.width=mp.w+"px";mundo.style.height=mp.h+"px";
+  if(reset){mp.z=1;mp.tx=0;mp.ty=0;}
+  mpAplicar();}
+function mpMaxZ(){const m=mpPorId[mp.id],a=ARTE[m.img]||{};return Math.max(2,Math.min(4,((a.w||1000)*2)/Math.max(mp.w,1)));}
+function mpAplicar(){
+  mp.z=Math.min(mpMaxZ(),Math.max(1,mp.z));
+  mp.tx=Math.min(0,Math.max(mp.w-mp.w*mp.z,mp.tx));mp.ty=Math.min(0,Math.max(mp.h-mp.h*mp.z,mp.ty));
+  const mundo=$("#mp-mundo");if(!mundo)return;
+  mundo.style.transform=`translate(${mp.tx}px,${mp.ty}px) scale(${mp.z})`;
+  mundo.style.setProperty("--iz",(1/mp.z).toFixed(4));}
+function mpZoom(f,cx,cy){
+  if(cx==null){cx=mp.w/2;cy=mp.h/2;}
+  const z0=mp.z,z1=Math.min(mpMaxZ(),Math.max(1,z0*f));
+  mp.tx=cx-(cx-mp.tx)*(z1/z0);mp.ty=cy-(cy-mp.ty)*(z1/z0);mp.z=z1;mpAplicar();}
+function mpCentrar(p){
+  const z=Math.max(mp.z,Math.min(mpMaxZ(),2));
+  mp.z=z;mp.tx=mp.w/2-(p.x/100)*mp.w*z;mp.ty=mp.h/2-(p.y/100)*mp.h*z;
+  const mundo=$("#mp-mundo");mundo.style.transition="transform .45s ease";mpAplicar();setTimeout(()=>{mundo.style.transition="";},480);}
+function mpFiltrar(){
+  const m=mpPorId[mp.id];
+  document.querySelectorAll("#mp-mundo .mp-pin").forEach(b=>{const p=m.pinos[+b.dataset.i];
+    b.classList.toggle("fora",!mpVisivel(p));b.classList.toggle("oculto",mp.deslig.has(p.k));});
+  document.querySelectorAll(".mp-leg li").forEach(li=>{const p=m.pinos[+li.dataset.li];
+    li.classList.toggle("fora",!mpVisivel(p));li.classList.toggle("oculto",mp.deslig.has(p.k));});}
+function mpDetalhe(){
+  const m=mpPorId[mp.id],D=$("#mp-det");if(!D)return;
+  document.querySelectorAll(".mp-pin.on,.mp-leg button.on").forEach(b=>b.classList.remove("on"));
+  const p=mp.sel!=null?m.pinos[mp.sel]:null;
+  if(!p){D.innerHTML=`<p class="vazio">Clique num lugar do mapa ou da lista para ler sobre ele. São ${m.pinos.length} lugares marcados neste mapa.</p>`;return;}
+  document.querySelectorAll(`.mp-pin[data-i="${mp.sel}"],.mp-leg button[data-i="${mp.sel}"]`).forEach(b=>b.classList.add("on"));
+  const lg=lugarDoPino(p,m),w=p.p&&wkPorId[p.p]&&wkPorId[p.p]!==lg?wkPorId[p.p]:null,f=p.f&&byId[p.f],c=p.c&&cardPorId[p.c],ev=p.ev&&EV.find(e=>e.t===p.ev);
+  const q=[MPC[p.k]?MPC[p.k].n.replace(/s$/,"").replace(/es$/,""):"",mpQuando(m,p)].filter(Boolean);
+  D.innerHTML=`<h3>${esc(p.n)}</h3><div class="q">${esc(MPC[p.k]?MPC[p.k].n:"")}${mpQuando(m,p)?" · "+esc(mpQuando(m,p)):""}</div><p>${esc(p.d)}</p>
+  <div class="lks">${lg?`<a href="#p-${lg.id}">ler a página de ${esc(lg.t)}</a>`:""}${w?`<a href="#p-${w.id}">ler a página de ${esc(wkTitulo(w))}</a>`:""}${f&&!(w&&w.ficha===f.id)?`<button data-char="${f.id}">abrir a ficha de ${esc(f.n)}</button>`:""}${c?`<a href="cards/index.html#${c.id}">na Crônica: ${esc(c.t)}</a>`:""}${ev?`<button data-mpev="${esc(ev.t)}">na linha do tempo: ${esc(ev.y)}</button>`:""}<button data-z="centrar">aproximar deste lugar</button></div>`;}
+$("#mapas-body").addEventListener("click",e=>{
+  const t=e.target;
+  const mb=t.closest("[data-mapa]");if(mb){location.hash="mapa-"+mb.dataset.mapa;return;}
+  const zb=t.closest("[data-z]");
+  if(zb){const z=zb.dataset.z,m=mpPorId[mp.id];
+    if(z==="mais")mpZoom(1.5);else if(z==="menos")mpZoom(1/1.5);else if(z==="tudo"){mp.z=1;mp.tx=0;mp.ty=0;mpAplicar();}
+    else if(z==="nomes"){mp.nomes=!mp.nomes;$("#mp-palco").classList.toggle("nomes",mp.nomes);zb.classList.toggle("on",mp.nomes);}
+    else if(z==="todas"){mp.ano=null;const r=$("#mp-ano");if(r)r.value=m.escala.max;$("#mp-ano-v").textContent="arraste para escolher";zb.classList.add("on");mpFiltrar();}
+    else if(z==="centrar"&&mp.sel!=null)mpCentrar(m.pinos[mp.sel]);
+    return;}
+  const ev=t.closest("[data-mpev]");if(ev){goEvent(ev.dataset.mpev);return;}
+  const cat=t.closest("[data-cat]");if(cat){const k=cat.dataset.cat;mp.deslig.has(k)?mp.deslig.delete(k):mp.deslig.add(k);cat.classList.toggle("desl",mp.deslig.has(k));mpFiltrar();return;}
+  const pin=t.closest("[data-i]");if(pin&&!mpArrastou){mp.sel=+pin.dataset.i;mpDetalhe();try{history.replaceState(null,"","#mapa-"+mp.id+"-"+mpSlug(mpPorId[mp.id].pinos[mp.sel].n));}catch(_){}
+    if(pin.closest(".mp-leg")){const m=mpPorId[mp.id];mpCentrar(m.pinos[mp.sel]);}
+    if(innerWidth<=860&&pin.closest(".mp-palco"))$("#mp-det").scrollIntoView({behavior:"smooth",block:"nearest"});}
+});
+$("#mapas-body").addEventListener("keydown",e=>{const cat=e.target.closest("[data-cat]");if(cat&&(e.key==="Enter"||e.key===" ")){e.preventDefault();cat.click();}});
+$("#mapas-body").addEventListener("input",e=>{if(e.target.id!=="mp-ano")return;const m=mpPorId[mp.id];mp.ano=+e.target.value;
+  $("#mp-ano-v").textContent=mpAnoTxt(m,mp.ano);const tb=document.querySelector('[data-z="todas"]');if(tb)tb.classList.remove("on");mpFiltrar();});
+$("#mapas-body").addEventListener("mouseover",e=>{const b=e.target.closest(".mp-leg button[data-i]");document.querySelectorAll(".mp-pin.realce").forEach(x=>x.classList.remove("realce"));
+  if(b){const pin=document.querySelector(`.mp-pin[data-i="${b.dataset.i}"]`);if(pin)pin.classList.add("realce");}});
+/* arrastar, pinça e roda */
+let mpArrastou=false;const mpPont=new Map();let mpIni=null;
+$("#mapas-body").addEventListener("wheel",e=>{const palco=e.target.closest("#mp-palco");if(!palco)return;e.preventDefault();
+  const r=palco.getBoundingClientRect();mpZoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top);},{passive:false});
+$("#mapas-body").addEventListener("dblclick",e=>{const palco=e.target.closest("#mp-palco");if(!palco||e.target.closest(".mp-pin"))return;
+  const r=palco.getBoundingClientRect();mpZoom(1.8,e.clientX-r.left,e.clientY-r.top);});
+$("#mapas-body").addEventListener("pointerdown",e=>{const palco=e.target.closest("#mp-palco");if(!palco)return;
+  mpPont.set(e.pointerId,{x:e.clientX,y:e.clientY});mpArrastou=false;
+  mpIni={tx:mp.tx,ty:mp.ty,z:mp.z,pts:[...mpPont.values()].map(p=>({...p}))};
+  palco.setPointerCapture&&!e.target.closest(".mp-pin")&&palco.setPointerCapture(e.pointerId);});
+$("#mapas-body").addEventListener("pointermove",e=>{if(!mpPont.has(e.pointerId)||!mpIni)return;const palco=$("#mp-palco");if(!palco)return;
+  mpPont.set(e.pointerId,{x:e.clientX,y:e.clientY});const pts=[...mpPont.values()],r=palco.getBoundingClientRect();
+  if(pts.length===1&&mpIni.pts.length===1){const dx=pts[0].x-mpIni.pts[0].x,dy=pts[0].y-mpIni.pts[0].y;
+    if(Math.abs(dx)+Math.abs(dy)>4){mpArrastou=true;palco.classList.add("arrastando");}
+    mp.tx=mpIni.tx+dx;mp.ty=mpIni.ty+dy;mpAplicar();}
+  else if(pts.length>=2&&mpIni.pts.length>=2){mpArrastou=true;
+    const d0=Math.hypot(mpIni.pts[0].x-mpIni.pts[1].x,mpIni.pts[0].y-mpIni.pts[1].y),d1=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    const cx=(pts[0].x+pts[1].x)/2-r.left,cy=(pts[0].y+pts[1].y)/2-r.top;
+    const c0x=(mpIni.pts[0].x+mpIni.pts[1].x)/2-r.left,c0y=(mpIni.pts[0].y+mpIni.pts[1].y)/2-r.top;
+    const z1=Math.min(mpMaxZ(),Math.max(1,mpIni.z*d1/Math.max(d0,1)));
+    mp.tx=cx-(c0x-mpIni.tx)*(z1/mpIni.z);mp.ty=cy-(c0y-mpIni.ty)*(z1/mpIni.z);mp.z=z1;mpAplicar();}});
+function mpSolta(e){mpPont.delete(e.pointerId);const palco=$("#mp-palco");if(palco)palco.classList.remove("arrastando");
+  mpIni=mpPont.size?{tx:mp.tx,ty:mp.ty,z:mp.z,pts:[...mpPont.values()].map(p=>({...p}))}:null;
+  setTimeout(()=>{if(!mpPont.size)mpArrastou=false;},30);}
+$("#mapas-body").addEventListener("pointerup",mpSolta);$("#mapas-body").addEventListener("pointercancel",mpSolta);
+addEventListener("resize",()=>{if($("#v-mapas").classList.contains("on"))mpMedir(true);});
+MP.forEach(m=>m.pinos.forEach((p,i)=>{const s=p.n+" "+p.d;IDX.push({k:"Lugar · "+m.t,t:p.n,s,nt:norm(p.n),ns:norm(s),go:()=>{mp.pend=i;mp.ano=null;if(location.hash==="#mapa-"+m.id)route();else location.hash="mapa-"+m.id;}});}));
+$("#ct-mp").textContent=MP.length;
+
+/* ── rotas ── */
+const VIEWS=["inicio","linha","personagens","genealogia","biblioteca","lendas","lore","numenor","memoria","fontes","paginas","pagina","mapas"];
+function route(){let h=(location.hash||"#inicio").slice(1);
+  if(h.startsWith("livro-")){bookId=h.slice(6);h="biblioteca";renderBook();}
+  else if(h==="biblioteca"){renderBook();}
+  if(h.startsWith("p-")){paginaId=h.slice(2);h="pagina";renderPagina();}
+  if(h==="paginas")renderPaginas();
+  if(h.startsWith("mapa-")||h==="mapas"){let id=h.startsWith("mapa-")?h.slice(5):mp.id,sl=null;const kk=id.indexOf("-");if(kk>0){sl=id.slice(kk+1);id=id.slice(0,kk);}
+    if(id!==mp.id&&mpPorId[id]){mp.id=id;mp.sel=null;mp.ano=null;mp.deslig.clear();}
+    if(sl&&mpPorId[id]){const i=mpPorId[id].pinos.findIndex(p=>mpSlug(p.n)===sl);if(i>=0){mp.sel=i;mp.ano=null;mp.deslig.clear();}}
+    if(mp.pend!=null){mp.sel=mp.pend;mp.pend=null;}
+    const qs=new URLSearchParams(location.search);if(!mp.qlido){mp.qlido=true; // ?lugar=<nome>&ano=<n> abre um lugar e um ano
+      const m=mpPorId[mp.id],ql=qs.get("lugar"),qa=qs.get("ano");if(ql){const i=m.pinos.findIndex(p=>norm(p.n)===norm(ql));if(i>=0)mp.sel=i;}if(qa&&m.escala)mp.ano=+qa;}
+    h="mapas";renderMapas();}
+  if(h.startsWith("lenda-")){lendaId=h.slice(6);h="lendas";renderLendas();}
+  else if(h==="lendas"){lendaId=null;renderLendas();}
+  const v=VIEWS.includes(h)?h:"inicio";
+  VIEWS.forEach(x=>$("#v-"+x).classList.toggle("on",x===v));
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+v));
+  if(v==="biblioteca"&&!$("#reader").innerHTML)renderBook();if(v==="lendas"&&!$("#lendas-body").innerHTML)renderLendas();
+  if(v==="memoria"&&!flCur)nextCard();
+  if(v==="mapas"){mpMedir(true);if(mp.sel!=null){const m=mpPorId[mp.id];setTimeout(()=>mpCentrar(m.pinos[mp.sel]),60);}}}
+addEventListener("hashchange",()=>{closeDrawer();route();window.scrollTo(0,0);});
+renderTL();renderCH();renderTree();renderLore();route();
+const qf=new URLSearchParams(location.search).get("ficha"); if(qf) setTimeout(()=>openChar(qf),50); // para testar: ?ficha=<id>
+const qb=new URLSearchParams(location.search).get("busca"); if(qb) setTimeout(()=>goEvent(qb),60); // vindo dos cards: ?busca=<nome>#linha
+})();
+</script>
+</body>
+</html>

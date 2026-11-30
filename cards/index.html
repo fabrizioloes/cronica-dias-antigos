@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crônica dos Dias Antigos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=IM+Fell+DW+Pica:ital@0;1&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* Um livro aberto em papel de carta queimado. A ilustração fica impressa no papel da página da
+   esquerda; o texto corre na da direita, com capitular em tinta vermelha, como num códice.
+   Nada de caixas nem filetes: o que separa as coisas é o espaço, o tipo e a tinta.
+   A luz de cada momento da história aparece como uma mancha leve de cor sobre o papel. */
+:root{
+  --tinta:#2b1a0e; --tinta2:#4b3020; --rubro:#8c2a14; --desb:#6a4e34; --papel-claro:#e4cfa6;
+  --texto:"EB Garamond", Garamond, Georgia, serif; --fell:"IM Fell English", Georgia, serif; --pica:"IM Fell DW Pica", Georgia, serif;
+  --fs:19.5px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#120a05;overflow:hidden}
+body{font-family:var(--texto);color:var(--tinta)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:inherit}
+:focus-visible{outline:1.5px dashed var(--rubro);outline-offset:3px}
+body.film{cursor:none}
+body.estatico *{animation:none!important;transition:none!important}
+body.estatico .card,body.estatico .rv{opacity:1!important}
+
+#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#6b4a2a url(papel.jpg) center/cover}
+.mancha{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;transition:background 1.6s}
+#stage[data-luz=trevas] .mancha{background:radial-gradient(1200px 800px at 30% 40%, rgba(70,74,110,.16), transparent 70%)}
+#stage[data-luz=lampadas] .mancha{background:radial-gradient(900px 600px at 50% 0%, rgba(120,150,190,.14), transparent 70%),radial-gradient(900px 600px at 50% 100%, rgba(200,150,60,.16), transparent 70%)}
+#stage[data-luz=arvores] .mancha{background:radial-gradient(1000px 700px at 25% 40%, rgba(170,170,160,.12), transparent 70%),radial-gradient(1000px 700px at 75% 60%, rgba(210,160,50,.14), transparent 70%)}
+#stage[data-luz=escurecimento] .mancha{background:radial-gradient(1400px 900px at 50% 50%, rgba(40,20,30,.22), transparent 75%)}
+#stage[data-luz=sol] .mancha{background:radial-gradient(1200px 800px at 60% 40%, rgba(170,70,30,.15), transparent 70%)}
+.dobra{position:absolute;top:0;bottom:0;left:900px;width:120px;pointer-events:none;mix-blend-mode:multiply;transition:opacity .8s;
+  background:linear-gradient(90deg,transparent,rgba(70,40,15,.10) 35%,rgba(40,20,8,.32) 50%,rgba(70,40,15,.10) 65%,transparent)}
+#stage.sem-dobra .dobra{opacity:0}
+
+/* entrada dos cards */
+.card{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease, filter 1.1s ease}
+.card.on{opacity:1}
+.card.leaving{opacity:0;filter:blur(4px)}
+.rv{opacity:0}
+.card.on .rv{animation:surge 1.2s ease both;animation-delay:calc(var(--i,0) * var(--step,.12s) + .3s)}
+@keyframes surge{from{opacity:0;filter:blur(2px)}to{opacity:1;filter:none}}
+
+/* tinta: o texto afunda no papel */
+.cab{position:absolute;top:40px;font:italic 400 17px/1 var(--fell);color:var(--desb);letter-spacing:.02em;text-align:center}
+.cab.e{left:90px;width:820px}.cab.d{left:1010px;width:820px}.cab.c{left:90px;right:90px}
+.folio{position:absolute;bottom:34px;font:400 17px/1 var(--texto);font-variant-numeric:oldstyle-nums;color:var(--desb)}
+.folio.e{left:96px}.folio.d{right:96px}
+
+/* estampas: impressas no papel, com borda rota */
+.estampa{position:absolute;overflow:hidden;isolation:isolate;
+  -webkit-mask:var(--borda) center/100% 100% no-repeat;mask:var(--borda) center/100% 100% no-repeat}
+.estampa img{display:block;width:100%;height:100%;object-fit:cover;filter:sepia(.18) contrast(1.04)}
+/* o papel por cima da imagem, dentro do mesmo grupo: a mistura não depende da animação de entrada */
+.impresso::after,.papel-sobre{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;
+  background:url(papel.jpg) var(--px,-300px) var(--py,-200px)/1920px 1080px}
+.card.on .estampa.principal img{animation:respira 34s ease-out both}
+@keyframes respira{from{transform:scale(1.06)}to{transform:scale(1)}}
+:root{--borda:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.11' numOctaves='5' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='3.2'/%3E%3C/filter%3E%3Crect x='2.2' y='2.2' width='95.6' height='95.6' fill='white' filter='url(%23f)'/%3E%3C/svg%3E");
+  --oval:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-5%25' y='-5%25' width='110%25' height='110%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.12' numOctaves='5' seed='9'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='3'/%3E%3C/filter%3E%3Cellipse cx='50' cy='50' rx='47.5' ry='47.5' fill='white' filter='url(%23f)'/%3E%3C/svg%3E")}
+.legenda{position:absolute;font:italic 400 15.5px/1.3 var(--fell);color:var(--desb);text-align:center}
+.legenda a{text-decoration:none}
+.legenda a:hover{color:var(--rubro)}
+
+/* estampas soltas: provas coladas, com sombra */
+.solta{position:absolute;display:block;text-decoration:none;filter:drop-shadow(0 5px 7px rgba(40,20,5,.45))}
+.solta img{display:block;width:100%;height:100%;object-fit:cover;-webkit-mask:var(--borda) center/100% 100% no-repeat;mask:var(--borda) center/100% 100% no-repeat}
+.solta span{position:absolute;left:0;right:0;bottom:-21px;font:italic 13px/1 var(--fell);color:var(--desb);text-align:center;filter:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.solta:hover{z-index:5;transform:rotate(0) scale(1.04)!important;transition:transform .4s}
+
+/* notas à margem */
+.notas{position:absolute;left:110px;width:440px;top:740px;bottom:80px;overflow:hidden}
+.notas h4{margin:0 0 6px;font:italic 400 19px/1 var(--fell);color:var(--rubro)}
+.notas p{margin:0 0 7px;font:400 15.5px/1.36 var(--texto);color:var(--tinta2);hyphens:auto}
+.notas p b{font:italic 500 17px/1 var(--texto);color:var(--tinta)}
+
+/* página da direita */
+.pg{position:absolute;display:flex;flex-direction:column}
+.pg.d{left:1030px;width:790px;top:84px;bottom:70px;overflow:hidden;font-size:var(--fs)}
+.titulo{margin:0;text-align:center;font:400 3.05em/1.02 var(--fell);color:var(--tinta);text-wrap:balance}
+.sub{margin:.25em 0 0;text-align:center;font:italic 400 1.2em/1.2 var(--fell);color:var(--tinta2)}
+.quando{margin:.45em 0 0;text-align:center;font:italic 400 .92em/1.2 var(--texto);color:var(--desb)}
+.floreio{margin:.35em 0 .2em;text-align:center;font:400 1.35em/1 var(--pica);color:var(--rubro)}
+.epigrafe{margin:.3em auto 0;max-width:640px;text-align:center;font:italic 400 1.12em/1.42 var(--texto);color:var(--tinta2)}
+.epigrafe small{display:block;margin-top:.35em;text-align:right;font:italic 400 .68em/1 var(--fell);color:var(--desb)}
+.prosa{margin-top:1em;font:400 1em/1.5 var(--texto);text-align:justify;hyphens:auto;font-variant-numeric:oldstyle-nums}
+.prosa p{margin:0;text-indent:1.5em}
+.prosa p:first-child{text-indent:0}
+.prosa p:first-child::first-letter{float:left;font:400 4.6em/.78 var(--pica);color:var(--rubro);margin:.06em .1em 0 0}
+.citacoes{margin-top:.85em}
+.cit{margin:0 0 .55em 1.6em;position:relative}
+.cit::before{content:"“";position:absolute;left:-.62em;top:-.12em;font:400 2.2em/1 var(--pica);color:var(--rubro)}
+.cit q{quotes:none;display:block;font:italic 400 1.08em/1.35 var(--texto);color:var(--tinta)}
+.cit .or{display:block;font:italic 400 .8em/1.3 var(--fell);color:var(--desb);margin-top:.1em}
+.ler{margin-top:.3em;font:italic 400 .82em/1.3 var(--fell);color:var(--rubro)}
+.rodape{margin-top:auto;padding-top:.6em;font:400 .76em/1.35 var(--texto);color:var(--tinta2)}
+.rodape i{font-family:var(--pica);font-size:1.18em;color:var(--rubro)}
+
+/* glossário nos textos */
+a.gl{text-decoration:none;background-image:radial-gradient(circle,var(--rubro) .9px,transparent 1.1px);background-size:4px 2px;background-repeat:repeat-x;background-position:0 100%;padding-bottom:1px;cursor:help}
+a.gl:hover{color:var(--rubro)}
+
+/* elenco */
+.elenco .topo{position:absolute;left:150px;right:150px;top:78px;text-align:center;font-size:19px}
+.elenco .topo .titulo{font-size:62px}
+.elenco .topo .epigrafe{max-width:1000px;font-size:21px}
+.elenco .topo .intro{margin:.5em auto 0;max-width:1100px;font:400 18px/1.45 var(--texto);color:var(--tinta2)}
+.elenco .topo .cit{display:inline-block;text-align:left;margin:.6em 0 0 1.6em;max-width:900px}
+.figs{position:absolute;left:100px;right:100px;top:var(--figtop,330px);bottom:60px;display:grid;gap:26px;align-items:start}
+.fig{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.fig .oval{position:relative;width:100%;height:360px;isolation:isolate;-webkit-mask:var(--oval) center/100% 100% no-repeat;mask:var(--oval) center/100% 100% no-repeat}
+.fig .oval img{display:block;width:100%;height:100%;object-fit:cover;filter:sepia(.2) contrast(1.05)}
+.fig .nome{margin-top:12px;font:italic 400 32px/1 var(--fell);color:var(--tinta)}
+.fig .ep{margin-top:5px;font:italic 400 17px/1.2 var(--texto);color:var(--rubro)}
+.fig .ds{margin-top:8px;font:400 16.5px/1.4 var(--texto);color:var(--tinta2);hyphens:auto}
+.fig .cr{margin-top:6px;font:italic 12.5px/1 var(--fell);color:var(--desb);text-decoration:none}
+
+/* mapa */
+.mapwrap{position:absolute;left:80px;top:70px;width:1130px;height:950px;display:grid;place-items:center}
+.mapbox{position:relative;overflow:hidden;isolation:isolate;transform:rotate(-.4deg);
+  -webkit-mask:var(--borda) center/100% 100% no-repeat;mask:var(--borda) center/100% 100% no-repeat}
+.zoom{position:absolute;inset:0;transform-origin:0 0;transition:transform 1.3s cubic-bezier(.3,.6,.2,1)}
+.zoom img{display:block;width:100%;height:100%;filter:sepia(.25) contrast(1.05)}
+.pino{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(232,210,170,.92);border:1.6px solid var(--tinta);font:400 19px/1 var(--pica);color:var(--rubro);transform:scale(var(--inv,1));transition:transform 1.3s;cursor:pointer}
+.pino.ativo{background:var(--rubro);color:#f1dfba;border-color:var(--rubro)}
+.mapa .cred{position:absolute;left:100px;bottom:26px;font:italic 14px/1 var(--fell);color:var(--desb);text-decoration:none}
+.mapa .lado{position:absolute;left:1250px;width:590px;top:80px;bottom:66px;display:flex;flex-direction:column;font-size:19px;overflow:hidden}
+.mapa .lado .titulo{font-size:52px;text-align:left}
+.mapa .lado .quando{text-align:left}
+.mapa .intro{margin:.7em 0 0;font:400 .95em/1.45 var(--texto);color:var(--tinta2);hyphens:auto}
+.lugares{list-style:none;margin:.9em 0 0;padding:0}
+.lugares li{display:grid;grid-template-columns:1.8em 1fr;gap:.5em;margin-bottom:.6em;cursor:pointer}
+.lugares .k{font:400 1.37em/1 var(--pica);color:var(--rubro);text-align:right}
+.lugares b{font:italic 400 1.16em/1.1 var(--fell);color:var(--tinta)}
+.lugares span{display:block;font:400 .86em/1.4 var(--texto);color:var(--tinta2)}
+.lugares li.ativo b{color:var(--rubro)}
+.mapa .dica{margin-top:auto;font:italic 15px/1.3 var(--fell);color:var(--desb)}
+
+/* abertura, índice, créditos */
+.abre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.abre .livro{font:italic 400 26px/1 var(--fell);color:var(--desb)}
+.abre .grande{margin:20px 0 6px;font:400 128px/1 var(--fell);color:var(--tinta)}
+.abre .s{font:italic 400 32px/1.2 var(--fell);color:var(--tinta2)}
+.abre .floreio{font-size:40px;margin:26px 0 22px}
+.abre .opcoes{display:flex;gap:46px;font:italic 400 30px/1 var(--fell)}
+.abre .opcoes button{color:var(--rubro)}
+.abre .opcoes button:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.abre .som{margin-top:26px;font:italic 19px/1 var(--fell);color:var(--desb)}
+.abre .som button{color:var(--tinta)}
+.abre .teclas{margin-top:36px;font:italic 16px/1 var(--fell);color:var(--desb)}
+
+.creditos{position:absolute;left:110px;right:110px;top:150px;bottom:80px;columns:4;column-gap:50px;font:400 14px/1.35 var(--texto);color:var(--tinta2)}
+.creditos p{margin:0 0 9px;break-inside:avoid}
+.creditos b{font:italic 400 17px/1.1 var(--fell);color:var(--tinta)}
+.creditos a{text-decoration:none}
+.creditos h5{margin:0 0 8px;font:italic 400 20px/1 var(--fell);color:var(--rubro)}
+
+/* cantos: navegação escrita à mão, nada de botões */
+.canto{position:absolute;z-index:20;font:italic 400 19px/1 var(--fell);color:var(--tinta2);transition:opacity .6s}
+.canto button{color:inherit}
+.canto button:hover,.canto button.on{color:var(--rubro)}
+.canto.ne{top:36px;right:96px;display:flex;gap:26px}
+.canto.no{top:36px;left:96px}
+.canto.so{bottom:30px;left:50%;transform:translateX(-50%);display:flex;gap:60px}
+body.film .canto{opacity:0;pointer-events:none}
+#aviso{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);z-index:20;font:italic 15px/1 var(--fell);color:var(--desb);opacity:0;transition:opacity .8s;white-space:nowrap}
+#aviso.on{opacity:1}
+
+/* verbete do glossário */
+#verbete{position:absolute;z-index:40;width:430px;display:none;filter:drop-shadow(0 10px 14px rgba(30,15,5,.5))}
+#verbete.on{display:block}
+#verbete .folha{padding:26px 30px 24px;background:#d9bf8f url(papel.jpg) 30% 40%/1920px 1080px;
+  -webkit-mask:var(--borda) center/100% 100% no-repeat;mask:var(--borda) center/100% 100% no-repeat}
+#verbete .vn{font:400 30px/1.05 var(--fell);color:var(--tinta)}
+#verbete .vt{margin-top:4px;font:italic 15px/1.2 var(--texto);color:var(--rubro)}
+#verbete .vd{margin-top:10px;font:400 16.5px/1.42 var(--texto);color:var(--tinta)}
+#verbete .va{margin-top:12px;font:italic 14.5px/1.4 var(--texto);color:var(--desb)}
+#verbete .va button,.ix .det .va button{color:var(--tinta2);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.ix .det .va{margin-top:8px;font:italic 15px/1.45 var(--texto);color:var(--desb)}
+#verbete .va button:hover,.ix .det .va button:hover{color:var(--rubro)}
+#verbete .va.pagina a,.ix .det .va.pagina a{font:italic 17px/1.4 var(--texto);color:var(--rubro);text-decoration:none}
+#verbete .va.pagina a::before,.ix .det .va.pagina a::before{content:"☞ ";font-style:normal}
+#verbete .va.pagina a:hover,.ix .det .va.pagina a:hover{text-decoration:underline}
+#verbete .va.guia a,.ix .det .va.guia a{color:var(--tinta2);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+
+/* índice */
+#indice{position:absolute;inset:0;z-index:30;background:#6b4a2a url(papel.jpg) center/cover;display:none}
+#indice.on{display:block}
+#indice .dobra{left:900px}
+#indice .fecha{position:absolute;top:36px;right:96px;font:italic 19px/1 var(--fell);color:var(--tinta2);z-index:2}
+#indice .fecha:hover{color:var(--rubro)}
+.ix{position:absolute;top:80px;bottom:60px;display:flex;flex-direction:column}
+.ix.e{left:110px;width:760px}.ix.d{left:1050px;width:760px}
+.ix h2{margin:0;font:400 54px/1 var(--fell);color:var(--tinta)}
+.ix .filtros{margin:.7em 0 .5em;font:italic 18px/1.4 var(--fell);color:var(--desb)}
+.ix .filtros button{color:var(--tinta2);margin-right:14px}
+.ix .filtros button.on{color:var(--rubro);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.ix .lista{overflow:auto;flex:1;padding-right:14px}
+.ix .lista::-webkit-scrollbar{width:6px}.ix .lista::-webkit-scrollbar-thumb{background:rgba(75,48,32,.35);border-radius:3px}
+.ix .cap{margin:.8em 0 .25em;font:italic 400 21px/1.1 var(--fell);color:var(--rubro)}
+.ix .item{display:flex;align-items:baseline;width:100%;text-align:left;font:400 20px/1.5 var(--texto);color:var(--tinta)}
+.ix .item .t{white-space:nowrap}
+.ix .item .tp{font:italic 14px/1 var(--fell);color:var(--desb);margin-left:8px;white-space:nowrap}
+.ix .item .pont{flex:1;margin:0 8px;border-bottom:1.5px dotted rgba(75,48,32,.45);transform:translateY(-5px)}
+.ix .item .n{font-variant-numeric:oldstyle-nums;color:var(--desb)}
+.ix .item:hover .t{color:var(--rubro)}
+.ix .seguindo{margin:.2em 0 .3em;font:italic 17px/1.3 var(--fell);color:var(--tinta2)}
+.ix .seguindo button{color:var(--rubro);margin-left:8px}
+.ix input{width:100%;margin-top:.6em;background:transparent;border:0;border-bottom:1.5px dotted rgba(75,48,32,.6);font:italic 22px/1.4 var(--fell);color:var(--tinta);padding:4px 2px;outline:none}
+.ix input::placeholder{color:rgba(106,78,52,.75)}
+.ix .gls{display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px;margin-top:.6em}
+.ix .gls button{display:block;text-align:left;font:400 17px/1.45 var(--texto);color:var(--tinta);break-inside:avoid}
+.ix .gls button:hover,.ix .gls button.on{color:var(--rubro)}
+.ix .gls .letra{grid-column:1/-1;font:400 24px/1 var(--pica);color:var(--rubro);margin:.5em 0 .15em}
+.ix .det{min-height:0;margin-top:.6em;padding-bottom:.4em}
+.ix .det .vn{font:400 32px/1.05 var(--fell)}
+.ix .det .vt{font:italic 15px/1.2 var(--texto);color:var(--rubro);margin-top:3px}
+.ix .det .vd{font:400 17px/1.45 var(--texto);margin-top:6px;color:var(--tinta)}
+</style>
+</head>
+<body>
+<div id="stage" data-luz="trevas">
+  <div class="mancha"></div>
+  <div class="dobra"></div>
+  <div id="cards"></div>
+  <div class="canto no"><button id="b-ind">índice</button><a href="../index.html" style="margin-left:24px;text-decoration:none">o guia</a></div>
+  <div class="canto ne"><button id="b-mus">música</button><button id="b-film">ler sozinho</button></div>
+  <div class="canto so"><button data-nav="-1">‹ anterior</button><button data-nav="1">seguinte ›</button></div>
+  <div id="aviso"></div>
+  <div id="verbete"><div class="folha"></div></div>
+  <div id="indice"></div>
+</div>
+
+<script src="../chars.js"></script>
+<script src="../lore.js"></script>
+<script src="../wiki.js"></script>
+<script src="../wiki_eventos.js"></script>
+<script src="../wiki_lugares.js"></script>
+<script src="../wiki_pessoas2.js"></script>
+<script src="../wiki_mais.js"></script>
+<script src="../mapas.js"></script>
+<script src="../wiki_auto.js"></script>
+<script src="arte/creditos.js"></script>
+<script src="glossario.js"></script>
+<script src="cards.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ARTE = window.ARTE || {}, CAPS = window.CAPITULOS, MUS = window.MUSICA, CARDS = window.CARDS, LUZ = window.LUZES;
+const SEQ = [{tipo:"abertura", luz:"trevas"}, ...CARDS.map(c => ({tipo:c.tipo||"card", ...c})), {tipo:"creditos", luz:"trevas"}];
+let idx = 0, film = false, filmTimer = null, musicOn = false;
+const stage = $("#stage");
+
+/* ---------- palco que escala para a janela ---------- */
+function fit(){
+  const s = Math.min(innerWidth/1920, innerHeight/1080);
+  stage.style.transform = `scale(${s})`; stage.dataset.s = s;
+  stage.style.left = (innerWidth - 1920*s)/2 + "px";
+  stage.style.top = (innerHeight - 1080*s)/2 + "px";
+}
+addEventListener("resize", fit); fit();
+
+/* ================= GLOSSÁRIO =================
+   Junta o glossário próprio dos cards, as fichas do guia (chars.js) e o lore (lore.js).
+   Cada nome e apelido vira um link; o primeiro verbete a reclamar um nome fica com ele. */
+const G = {}, ALIAS = new Map();
+const SKIP = new Set(["Míriel","Nimloth","Elu","Tar","Ar"]);
+const EXTRA = {eru:["Eru","Ilúvatar"], thingol:["Thingol","Elwë","Elu Thingol"], melkor:["Melkor","Morgoth"], manwe:["Manwë"], "gil-galad":["Gil-galad"]};
+const slug = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const semArtigo = s => s.replace(/^(O|A|Os|As)\s+/,"");
+const PORNOME = {};
+function addEntry(id, e, aliases){
+  const chave = slug(semArtigo(e.n));
+  if (!G[id] && PORNOME[chave]) id = PORNOME[chave];   // mesmo nome em duas fontes vira um verbete só
+  PORNOME[chave] = PORNOME[chave] || id;
+  if (G[id]){ G[id].d = G[id].d || e.d; G[id].extra = (G[id].extra||[]).concat(e.extra||[]); }
+  else G[id] = {id, cards:new Set(), ...e};
+  for (let a of aliases){ a = (a||"").trim(); if (a.length < 3 || SKIP.has(a)) continue; if (!ALIAS.has(a)) ALIAS.set(a, id); }
+  return id;
+}
+for (const g of (window.GLOSSARIO||[])) addEntry("g-"+g.id, {n:g.n, tipo:g.tipo, d:g.d}, [g.n, ...(g.a||[])]);
+for (const c of (window.CHARS||[])){
+  const base = c.n.split(",")[0], partes = base.split(" / ").flatMap(p=>p.split(" e "));
+  const al = [c.n, base, ...partes, ...partes.map(p=>p.split(" ")[0]), ...(EXTRA[c.id]||[])];
+  const gid = addEntry("c-"+c.id, {n:base.split(" / ")[0], tipo:"pessoa", sub:c.povo || c.g, d:c.resumo}, al);
+  G[gid].ficha = G[gid].ficha || c.id;   // ficha correspondente no guia
+}
+const L = window.LORE || {};
+for (const v of (L.valar||[])){
+  const nome = v.n.replace(/\s*\(.*\)/,""), paren = (v.n.match(/\((.*)\)/)||[])[1];
+  const id = v.id && G["c-"+v.id] ? "c-"+v.id : "v-"+slug(nome);
+  addEntry(id, {n:nome, tipo:"pessoa", sub:"Vala", d:v.r+"."}, [v.n, nome, nome.split(" ")[0], paren]);
+}
+for (const m of (L.maiar||[])){ const id = m.id && G["c-"+m.id] ? "c-"+m.id : "m-"+slug(m.n); addEntry(id, {n:m.n, tipo:"pessoa", sub:"Maia", d:m.d}, [m.n, m.n.split(" ")[0]]); }
+for (const r of (L.lugares||[])) for (const it of r.itens){ const n = it.n.replace(/\s*\(.*\)/,""); addEntry("l-"+slug(n), {n, tipo:"lugar", sub:r.reg, d:it.d}, [it.n, n]); }
+for (const a of (L.artefatos||[])){ const n = semArtigo(a.n); addEntry("a-"+slug(n), {n, tipo:"objeto", d:a.d + (a.fim ? " "+a.fim : "")}, [a.n, n, n.replace(/s$/,"")]); }
+for (const b of (L.batalhas||[])){ const n = semArtigo(b.n.replace(/\s*\(.*\)/,"")); addEntry("b-"+slug(n), {n, tipo:"evento", sub:b.y, d:b.d}, [n]); }
+for (const k of (L.conceitos||[])){ const n = semArtigo(k.n); addEntry("k-"+slug(n), {n, tipo:"termo", d:k.d}, [k.n, n]); }
+const aliasRe = new RegExp("(?<![\\p{L}\\p{M}-])(" + [...ALIAS.keys()].sort((a,b)=>b.length-a.length).map(a=>a.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|") + ")(?![\\p{L}\\p{M}])", "gu");
+const TIPO = {pessoa:"pessoa", lugar:"lugar", povo:"povo", objeto:"objeto", evento:"acontecimento", termo:"termo"};
+
+// em quais cards cada verbete aparece
+const textoDoCard = c => [c.t, c.sub, c.intro, ...(c.p||[]), ...(c.fatos||[]).flat(), ...((c.figuras||[]).map(f=>f.n+" "+f.t+" "+f.d)), ...((c.pinos||[]).map(p=>p.n+" "+p.d))].filter(Boolean).join(" \n ");
+CARDS.forEach((c,k)=>{ for (const m of textoDoCard(c).matchAll(aliasRe)){ const id = ALIAS.get(m[1]); if (id) G[id].cards.add(k); } });
+
+function linkify(txt, visto){
+  return esc(txt).replace(aliasRe, m => { const id = ALIAS.get(m); if (!id || visto.has(id)) return m; visto.add(id); return `<a class="gl" data-g="${id}" tabindex="0">${m}</a>`; });
+}
+
+/* ================= DESENHO DOS CARDS ================= */
+const imgTag = (s, st="") => { const a = ARTE[s]||{}; return `<img src="arte/${esc(s)}.jpg" alt="${esc(a.titulo||s)}${a.artista?", de "+esc(a.artista):""}" style="${st}">`; };
+const credito = s => { const a = ARTE[s]; return a ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.titulo)}, de ${esc(a.artista)}</a>` : ""; };
+const rot = (seed, amp) => { let h = 0; for (const ch of seed) h = (h*31 + ch.charCodeAt(0)) >>> 0; return ((h % 1000)/1000 - .5) * 2 * amp; };
+const capLinha = c => `Capítulo ${CAPS[c.cap].ext}, ${esc(CAPS[c.cap].t)}`;
+const folios = k => `<div class="folio e">${2*k+1}</div><div class="folio d">${2*k+2}</div>`;
+function citacoes(c, visto){
+  if (!c.cits || !c.cits.length) return "";
+  return `<div class="citacoes rv" style="--i:9">${c.cits.map(q=>`<div class="cit"><q>${esc(q.txt)}</q><span class="or">${esc(q.orig)}. ${esc(q.fonte)}.</span></div>`).join("")}</div>`;
+}
+function renderCard(c, k){
+  const visto = new Set(), a = ARTE[c.arte] || {w:3,h:4};
+  // estampa principal cabe na área da página da esquerda sem cortar a obra
+  const maxW = 760, maxH = (c.galeria && c.galeria.length) || c.fatos ? 600 : 860;
+  const s = Math.min(maxW/a.w, maxH/a.h), w = Math.round(a.w*s), h = Math.round(a.h*s);
+  const x = 110 + (790-w)/2, y = 92 + (maxH-h)/2;
+  const soltas = (c.galeria||[]).filter(g=>ARTE[g]).slice(0,3);
+  const gal = soltas.map((g,j)=>{ const ga = ARTE[g], sw = 165, sh = Math.round(Math.min(150, Math.max(105, sw*ga.h/ga.w)));
+    const gx = (soltas.length===1 ? 650 : 575 + j*118), gy = 752 + (j%2)*70;
+    return `<a class="solta rv" style="--i:${12+j};left:${gx}px;top:${gy}px;width:${sw}px;height:${sh}px;transform:rotate(${rot(g,5).toFixed(1)}deg)" href="${esc(ga.url)}" target="_blank" rel="noopener" title="${esc(ga.titulo)}, de ${esc(ga.artista)}">${imgTag(g)}<span>${esc(ga.artista)}</span></a>`; }).join("");
+  const notas = c.fatos ? `<div class="notas rv" style="--i:11;${soltas.length?"":"width:780px"}"><h4>Notas à margem</h4>${c.fatos.map(([t,d])=>`<p><b>${esc(t)}.</b> ${linkify(d, new Set())}</p>`).join("")}</div>` : "";
+  const prosa = c.p.map((t,j)=>`<p class="rv" style="--i:${5+j*(film?4:1)}">${linkify(t, visto)}</p>`).join("");
+  const rod = c.el ? `<div class="rodape rv" style="--i:10"><i>${esc(c.el.w)}</i>, em ${esc(c.el.lang)}, «${esc(c.el.g)}». ${esc(c.el.d)}.</div>` : "";
+  return `<div class="card">
+    <div class="cab e">Crônica dos Dias Antigos</div><div class="cab d">${capLinha(c)}</div>
+    <div class="estampa principal impresso rv" style="--i:0;--px:${-x}px;--py:${-y}px;left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform:rotate(${rot(c.id,.9).toFixed(2)}deg)">${imgTag(c.arte, `object-position:${c.foco||"50% 50%"}`)}</div>
+    <div class="legenda rv" style="--i:1;left:110px;width:790px;top:${y+h+12}px">${credito(c.arte)}</div>
+    ${notas}${gal}
+    <div class="pg d ajusta">
+      <h1 class="titulo rv" style="--i:1">${esc(c.t)}</h1>
+      ${c.sub ? `<div class="sub rv" style="--i:2">${esc(c.sub)}</div>` : ""}
+      <div class="quando rv" style="--i:2">${esc(c.data)}, ${esc(LUZ[c.luz])}</div>
+      <div class="floreio rv" style="--i:3">❦</div>
+      ${c.ep ? `<div class="epigrafe rv" style="--i:4">${esc(c.ep.txt)}<small>Epígrafe da Crônica</small></div>` : ""}
+      <div class="prosa">${prosa}</div>
+      ${citacoes(c, visto)}
+      ${c.ler ? `<div class="ler rv" style="--i:10">☞ Para ler no livro: ${esc(c.ler)}.</div>` : ""}
+      ${rod}
+    </div>${folios(k)}</div>`;
+}
+function renderElenco(c, k){
+  const n = c.figuras.length;
+  return `<div class="card elenco"><div class="cab c">${capLinha(c)}</div>
+    <div class="topo"><h1 class="titulo rv" style="--i:0">${esc(c.t)}</h1><div class="floreio rv" style="--i:1">❦</div>
+      ${c.ep ? `<div class="epigrafe rv" style="--i:1">${esc(c.ep.txt)}<small>Epígrafe da Crônica</small></div>` : ""}
+      ${c.cits ? c.cits.map(q=>`<div class="cit rv" style="--i:2"><q>${esc(q.txt)}</q><span class="or">${esc(q.orig)}. ${esc(q.fonte)}.</span></div>`).join("") : ""}
+      <p class="intro rv" style="--i:2">${linkify(c.intro, new Set())}</p></div>
+    <div class="figs" style="grid-template-columns:repeat(${n},1fr)">${c.figuras.map((f,j)=>{ const a = ARTE[f.arte]||{};
+      const id = ALIAS.get(f.n) || ALIAS.get(f.n.split(" ")[0]);
+      return `<div class="fig rv" style="--i:${3+j*(film?3:1)}"><div class="oval impresso" style="--px:${-140-j*250}px;--py:-420px">${imgTag(f.arte, `object-position:${f.foco||"50% 30%"}`)}</div>
+        <div class="nome">${id ? `<a class="gl" data-g="${id}" tabindex="0">${esc(f.n)}</a>` : esc(f.n)}</div><div class="ep">${esc(f.t)}</div>
+        <div class="ds">${linkify(f.d, new Set([id]))}</div><a class="cr" href="${esc(a.url||"#")}" target="_blank" rel="noopener">${esc(a.artista||"")}</a></div>`; }).join("")}</div></div>`;
+}
+function renderMapa(c, k){
+  const a = ARTE[c.mapa] || {w:1000,h:800};
+  const s = Math.min(1100/a.w, 920/a.h), w = Math.round(a.w*s), h = Math.round(a.h*s);
+  const pins = c.pinos.map((p,j)=>`<button class="pino rv" data-p="${j}" style="--i:${3+j};left:${p.x}%;top:${p.y}%" title="${esc(p.n)}">${j+1}</button>`).join("");
+  const leg = c.pinos.map((p,j)=>`<li class="rv" data-p="${j}" style="--i:${3+j*(film?3:1)}"><span class="k">${j+1}</span><div><b>${esc(p.n)}</b><span>${linkify(p.d, new Set())}</span></div></li>`).join("");
+  return `<div class="card mapa">
+    <div class="mapwrap"><div class="mapbox rv" style="--i:0;width:${w}px;height:${h}px"><div class="zoom">${imgTag(c.mapa)}<i class="papel-sobre"></i>${pins}</div></div></div>
+    <a class="cred rv" style="--i:1" href="${esc((ARTE[c.mapa]||{}).url||"#")}" target="_blank" rel="noopener">Mapa: ${credito(c.mapa).replace(/<[^>]+>/g,"")}</a>
+    <div class="lado ajusta"><div class="cab" style="position:static;text-align:left">${capLinha(c)}</div>
+      <h1 class="titulo rv" style="--i:1;margin-top:18px">${esc(c.t)}</h1><div class="quando rv" style="--i:1">${esc(c.data)}</div>
+      <p class="intro rv" style="--i:2">${linkify(c.intro, new Set())}</p>${(c.cits||[]).map(q=>`<div class="cit rv" style="--i:2"><q>${esc(q.txt)}</q><span class="or">${esc(q.orig)}. ${esc(q.fonte)}.</span></div>`).join("")}<ol class="lugares">${leg}</ol>
+      <div class="dica rv" style="--i:9">Toque num número para chegar perto. ${c.ler ? "☞ "+esc(c.ler)+"." : ""}${(()=>{ const m = (window.MAPAS||[]).find(x=>x.card===c.id); return m ? ` <a href="../index.html#mapa-${m.id}">☞ Abrir no atlas do guia.</a>` : ""; })()}</div></div></div>`;
+}
+function renderLivro(c, k){
+  const a = c.arte && ARTE[c.arte];
+  const s = a ? Math.min(700/a.w, 780/a.h) : 1, w = a ? Math.round(a.w*s) : 0, h = a ? Math.round(a.h*s) : 0;
+  return `<div class="card">
+    ${a ? `<div class="estampa principal impresso rv" style="--i:0;--px:${-(110+(790-w)/2)}px;--py:${-(120+(780-h)/2)}px;left:${110+(790-w)/2}px;top:${120+(780-h)/2}px;width:${w}px;height:${h}px;transform:rotate(${rot(c.id,.8).toFixed(2)}deg)">${imgTag(c.arte)}</div>
+      <div class="legenda rv" style="--i:1;left:110px;width:790px;top:${120+(780-h)/2+h+12}px">${credito(c.arte)}</div>` : `<div class="abre" style="right:50%"><div class="floreio" style="font-size:120px;opacity:.5">❦</div></div>`}
+    <div class="abre" style="left:50%;padding:0 90px">
+      <div class="livro rv" style="--i:1">${esc(c.livro)}</div>
+      <div class="grande rv" style="--i:1;font-size:96px">${esc(c.t)}</div>
+      <div class="s rv" style="--i:2">${esc(c.sub)}</div>
+      <div class="floreio rv" style="--i:3">❦</div>
+      ${c.ep ? `<div class="epigrafe rv" style="--i:4">${esc(c.ep.txt)}<small>Epígrafe da Crônica</small></div>` : ""}
+      <div style="text-align:left;width:100%">${citacoes(c)}</div>
+    </div>${folios(k)}</div>`;
+}
+function renderAbertura(){
+  return `<div class="card"><div class="abre">
+    <div class="livro rv" style="--i:0">em três livros</div>
+    <div class="grande rv" style="--i:1">Crônica dos Dias Antigos</div>
+    <div class="s rv" style="--i:2">da Música dos Ainur ao começo de A Sociedade do Anel</div>
+    <div class="floreio rv" style="--i:3">❦</div>
+    <div class="opcoes rv" style="--i:4"><button data-go="inicio">Ler do princípio</button><button data-go="indice">Abrir o índice</button></div>
+    <div class="som rv" style="--i:5">a leitura pode ter música de fundo: <button data-go="som">${musicOn?"com música":"sem música"}</button></div>
+    <div class="teclas rv" style="--i:6">setas para virar a página · I para o índice · F para ler sozinho · M para a música</div>
+  </div></div>`;
+}
+function renderCreditos(){
+  const usadas = new Set();
+  for (const c of CARDS) [c.arte, c.mapa, ...(c.galeria||[]), ...((c.figuras||[]).map(f=>f.arte))].forEach(s=>{ if (s && ARTE[s]) usadas.add(s); });
+  const por = {}; for (const s of usadas){ const a = ARTE[s]; (por[a.artista] ||= []).push(a); }
+  const arte = Object.keys(por).sort((x,y)=>x.localeCompare(y)).map(n=>`<p><b>${esc(n)}</b><br>${por[n].map(a=>`<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.titulo)}</a>`).join("; ")}</p>`).join("");
+  const mus = Object.values(MUS).map(m=>`<p><b>${esc(m.t)}</b><br>${esc(m.a)}, incompetech.com, licença CC BY 4.0</p>`).join("");
+  return `<div class="card"><div class="cab c">Créditos</div>
+    <div class="abre" style="justify-content:flex-start;padding-top:70px"><div class="grande" style="font-size:64px;margin:0">Créditos</div></div>
+    <div class="creditos rv" style="--i:1"><h5>Ilustrações e mapas, no DeviantArt</h5>${arte}<h5>Música</h5>${mus}
+      <h5>Papel</h5><p>Old Paper texture, domínio público, e Crumpled Paper, CC0, ambos no Wikimedia Commons.</p>
+      <h5>Texto</h5><p>Recontado a partir de O Silmarillion e da História da Terra-média. As citações curtas são de J. R. R. Tolkien. As epígrafes são da Crônica. Projeto de estudo, sem fim comercial.</p></div></div>`;
+}
+
+/* ---------- autoajuste: se o texto não cabe na página, a letra diminui ---------- */
+function ajusta(el){
+  el.querySelectorAll(".ajusta").forEach(b => {
+    let fs = parseFloat(getComputedStyle(b).fontSize); const min = fs*0.8, max = fs*1.22;
+    const cabe = () => b.scrollHeight <= b.clientHeight + 2;
+    while (cabe() && fs < max){ fs += .5; b.style.fontSize = fs+"px"; }
+    while (!cabe() && fs > min){ fs -= .3; b.style.fontSize = fs+"px"; }
+  });
+}
+
+/* ---------- troca de card ---------- */
+function show(k){
+  fechaVerbete(); idx = Math.max(0, Math.min(SEQ.length-1, k));
+  const item = SEQ[idx];
+  stage.dataset.luz = item.luz;
+  stage.classList.toggle("sem-dobra", ["elenco","mapa","abertura","creditos"].includes(item.tipo));
+  document.querySelectorAll("#cards .card").forEach(o=>{o.classList.remove("on");o.classList.add("leaving");setTimeout(()=>o.remove(),1100);});
+  const cardIdx = idx-1;
+  const html = item.tipo==="abertura" ? renderAbertura() : item.tipo==="creditos" ? renderCreditos()
+    : item.tipo==="livro" ? renderLivro(item, cardIdx) : item.tipo==="elenco" ? renderElenco(item, cardIdx) : item.tipo==="mapa" ? renderMapa(item, cardIdx) : renderCard(item, cardIdx);
+  const tmp = document.createElement("div"); tmp.innerHTML = html; const el = tmp.firstElementChild;
+  $("#cards").appendChild(el); ajusta(el);
+  const topo = el.querySelector(".elenco .topo"); if (topo) el.style.setProperty("--figtop", (topo.offsetTop + topo.offsetHeight + 34) + "px");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("on")));
+  history.replaceState(null, "", "#" + (item.id || item.tipo));
+  if (item.cap !== undefined) music.chapter(CAPS[item.cap].musica);
+  if (film) agendaFilme(item);
+}
+const go = d => show(idx + d);
+
+/* ---------- mapa: chegar perto de um lugar ---------- */
+function zoomPino(card, j){
+  const box = card.querySelector(".zoom"); if (!box) return;
+  const ativo = card.querySelector(`.pino[data-p="${j}"]`);
+  const ja = ativo && ativo.classList.contains("ativo");
+  card.querySelectorAll(".pino,.lugares li").forEach(e=>e.classList.remove("ativo"));
+  if (ja || j===null){ box.style.transform = ""; box.style.setProperty("--inv",1); card.querySelectorAll(".pino").forEach(p=>p.style.setProperty("--inv",1)); return; }
+  const c = SEQ[idx], p = c.pinos[j], Z = 2.3, W = box.clientWidth, H = box.clientHeight;
+  let tx = W/2 - p.x/100*W*Z, ty = H/2 - p.y/100*H*Z;
+  tx = Math.min(0, Math.max(W - W*Z, tx)); ty = Math.min(0, Math.max(H - H*Z, ty));
+  box.style.transform = `translate(${tx}px,${ty}px) scale(${Z})`;
+  card.querySelectorAll(".pino").forEach(e=>e.style.setProperty("--inv",1/Z));
+  card.querySelectorAll(`[data-p="${j}"]`).forEach(e=>e.classList.add("ativo"));
+}
+
+/* ---------- verbete (pop-up do glossário) ---------- */
+const WIKI_FICHA = {}, WIKI_NOME = {};
+for (const w of (window.WIKI||[])){ if (w.ficha) WIKI_FICHA[w.ficha] = w.id; for (const n of [w.t, ...(w.nomes||[])]) if (n) WIKI_NOME[slug(semArtigo(n))] = w.id; }
+const paginaDe = e => (e.ficha && WIKI_FICHA[e.ficha]) || WIKI_NOME[slug(semArtigo(e.n))] || null;
+// lugar nos mapas do guia (mapas.js): pelo nome do verbete ou pelos nomes da página do lugar
+const MAPA_PINO = {}, LUGAR_NOMES = {};
+for (const m of (window.MAPAS||[])) for (const p of m.pinos){ const k = slug(semArtigo(p.n)); if (!MAPA_PINO[k]) MAPA_PINO[k] = m.id+"-"+slug(p.n); }
+for (const w of (window.WIKI||[])) if (w.tipo==="lugar") for (const n of [w.t, ...(w.nomes||[])]) LUGAR_NOMES[slug(semArtigo(n))] = w;
+const pinoDe = e => { const k = slug(semArtigo(e.n)); if (MAPA_PINO[k]) return MAPA_PINO[k]; const w = LUGAR_NOMES[k];
+  if (w) for (const n of [w.t, ...(w.nomes||[])]){ const kk = slug(semArtigo(n)); if (MAPA_PINO[kk]) return MAPA_PINO[kk]; } return null; };
+function htmlVerbete(e, ondeIr){
+  const cards = [...e.cards].sort((a,b)=>a-b);
+  return `<div class="vn">${esc(e.n)}</div><div class="vt">${esc(TIPO[e.tipo]||e.tipo)}${e.sub ? ", "+esc(e.sub) : ""}</div>
+    <div class="vd">${esc(e.d||"")}</div>
+    ${cards.length ? `<div class="va">Aparece em: ${cards.map(k=>`<button data-k="${k+1}">${esc(CARDS[k].t)}</button>`).join("; ")}</div>` : ""}
+    ${paginaDe(e) ? `<div class="va pagina"><a href="../index.html#p-${paginaDe(e)}">ler a página completa no guia</a></div>` : ""}
+    ${pinoDe(e) ? `<div class="va pagina"><a href="../index.html#mapa-${pinoDe(e)}">ver no mapa do guia</a></div>` : ""}
+    <div class="va guia">${e.ficha ? `<a href="../index.html?ficha=${encodeURIComponent(e.ficha)}#personagens">abrir a ficha no guia</a>; ` : ""}<a href="../index.html?busca=${encodeURIComponent(e.n)}#linha">ver na linha do tempo</a></div>`;
+}
+function abreVerbete(id, alvo){
+  const e = G[id]; if (!e) return;
+  const v = $("#verbete"); v.querySelector(".folha").innerHTML = htmlVerbete(e);
+  const s = +stage.dataset.s || 1, r = alvo.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+  let x = (r.left - sr.left)/s, y = (r.bottom - sr.top)/s + 10;
+  v.classList.add("on"); const vh = v.offsetHeight;
+  if (y + vh > 1050) y = (r.top - sr.top)/s - vh - 10;
+  v.style.left = Math.min(1920-460, Math.max(30, x - 60)) + "px"; v.style.top = Math.max(20, y) + "px";
+}
+function fechaVerbete(){ $("#verbete").classList.remove("on"); }
+
+/* ---------- índice: capítulos, filtros e glossário ---------- */
+const ix = {filtro:"tudo", seguir:null, busca:"", tipo:"todos", aberto:null};
+function renderIndice(){
+  const tipos = {tudo:"tudo", card:"narrativa", elenco:"retratos", mapa:"mapas"};
+  let lista = SEQ.map((s,k)=>[s,k]).filter(([s])=>s.tipo!=="abertura" && s.tipo!=="creditos");
+  if (ix.filtro!=="tudo") lista = lista.filter(([s])=>s.tipo===ix.filtro);
+  if (ix.seguir) lista = lista.filter(([s,k])=>G[ix.seguir].cards.has(k-1));
+  const porCap = CAPS.map((cap,ci)=>[cap, lista.filter(([s])=>s.cap===ci)]).filter(([,l])=>l.length);
+  const esq = `<h2>Índice</h2>
+    <div class="filtros">${Object.entries(tipos).map(([k,n])=>`<button data-f="${k}" class="${ix.filtro===k?"on":""}">${n}</button>`).join("")}</div>
+    ${ix.seguir ? `<div class="seguindo">Só as páginas em que aparece <b>${esc(G[ix.seguir].n)}</b><button data-seguir="">mostrar todas</button></div>` : ""}
+    <div class="lista">${porCap.map(([cap,l])=>`${cap.livro ? `<div class="cap" style="font-size:1.25em;margin-top:18px;color:var(--rubro)">${esc(cap.livro)}</div>` : ""}<div class="cap">Capítulo ${cap.ext}, ${esc(cap.t)}</div>${l.map(([s,k])=>`<button class="item" data-k="${k}"><span class="t">${esc(s.t)}</span>${s.tipo!=="card"?`<span class="tp">${tipos[s.tipo]==="retratos"?"retratos":"mapa"}</span>`:""}<span class="pont"></span><span class="n">${2*(k-1)+1}</span></button>`).join("")}`).join("") || `<div class="seguindo">Nenhuma página com esse filtro.</div>`}</div>`;
+  const tiposG = {todos:"tudo", pessoa:"pessoas", lugar:"lugares", povo:"povos", objeto:"coisas", evento:"acontecimentos", termo:"termos"};
+  const q = slug(ix.busca);
+  let ents = Object.values(G).filter(e => (ix.tipo==="todos" || e.tipo===ix.tipo) && (!q || slug(e.n).includes(q)));
+  ents.sort((a,b)=>semArtigo(a.n).localeCompare(semArtigo(b.n),"pt"));
+  let letra = "", gl = "";
+  for (const e of ents){ const L0 = semArtigo(e.n)[0].toUpperCase().normalize("NFD")[0]; if (L0!==letra){ letra = L0; gl += `<div class="letra">${letra}</div>`; } gl += `<button data-e="${e.id}" class="${ix.aberto===e.id?"on":""}">${esc(e.n)}</button>`; }
+  const det = ix.aberto ? `<div class="det">${htmlVerbete(G[ix.aberto])}<div class="va"><button data-seguir="${ix.aberto}">ver só as páginas em que aparece</button></div></div>` : `<div class="det"><div class="vd" style="color:var(--desb);font-style:italic">Escolha um nome para ler o verbete. São ${Object.keys(G).length} verbetes, entre pessoas, lugares, povos e coisas.</div></div>`;
+  const dir = `<h2>Glossário</h2><input id="ix-busca" placeholder="procurar um nome…" value="${esc(ix.busca)}" autocomplete="off">
+    <div class="filtros">${Object.entries(tiposG).map(([k,n])=>`<button data-t="${k}" class="${ix.tipo===k?"on":""}">${n}</button>`).join("")}</div>
+    ${det}<div class="lista"><div class="gls">${gl}</div></div>`;
+  $("#indice").innerHTML = `<div class="dobra"></div><button class="fecha" data-fecha>fechar o índice</button><div class="ix e">${esq}</div><div class="ix d">${dir}</div>`;
+}
+function abreIndice(on){
+  const el = $("#indice"); on = on ?? !el.classList.contains("on");
+  if (on){ renderIndice(); fechaVerbete(); }
+  el.classList.toggle("on", on); $("#b-ind").classList.toggle("on", on);
+}
+$("#indice").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.fecha !== undefined) return abreIndice(false);
+  if (b.dataset.k){ abreIndice(false); return show(+b.dataset.k); }
+  if (b.dataset.f){ ix.filtro = b.dataset.f; }
+  else if (b.dataset.t){ ix.tipo = b.dataset.t; }
+  else if (b.dataset.e){ ix.aberto = b.dataset.e; }
+  else if (b.dataset.seguir !== undefined){ ix.seguir = b.dataset.seguir || null; ix.filtro = "tudo"; }
+  renderIndice();
+});
+$("#indice").addEventListener("input", e => { if (e.target.id==="ix-busca"){ ix.busca = e.target.value; const pos = e.target.selectionStart; renderIndice(); const i = $("#ix-busca"); i.focus(); i.setSelectionRange(pos,pos); } });
+
+/* ---------- ler sozinho (modo filme) ---------- */
+function dur(item){
+  if (item.tipo==="abertura" || item.tipo==="creditos") return 9000;
+  const partes = [item.t, item.sub, item.ep?.txt, item.intro, ...(item.p||[]), ...((item.cits||[]).map(q=>q.txt)),
+    ...(item.fatos||[]).flat(), ...((item.figuras||[]).map(f=>f.n+" "+f.d)), ...((item.pinos||[]).map(p=>p.n+" "+p.d))];
+  return 8000 + partes.join(" ").split(/\s+/).length * 230;
+}
+function agendaFilme(item){
+  clearTimeout(filmTimer);
+  if (item.tipo==="mapa"){ // no mapa, o filme passeia pelos lugares
+    const card = $("#cards .card:last-child"), n = item.pinos.length, passo = dur(item)/(n+1);
+    item.pinos.forEach((_,j)=>setTimeout(()=>{ if (film && SEQ[idx]===item) zoomPino(card, j); }, passo*(j+.6)));
+  }
+  filmTimer = setTimeout(()=>{ if (idx < SEQ.length-1) go(1); else setFilm(false); }, dur(item));
+}
+function setFilm(on){
+  film = on; document.body.classList.toggle("film", on);
+  stage.style.setProperty("--step", on ? ".45s" : ".12s");
+  $("#b-film").classList.toggle("on", on);
+  if (!on) clearTimeout(filmTimer); else show(idx===0 ? 1 : idx);
+}
+
+/* ---------- música: uma faixa por capítulo, com troca suave ---------- */
+const music = (() => {
+  let cur = null, curId = null; const pool = {};
+  function fade(a, to, ms, done){
+    const from = a.volume, t0 = performance.now();
+    (function step(t){ const k = Math.min(1,Math.max(0,(t-t0)/ms)); a.volume = from + (to-from)*k; if (k<1) requestAnimationFrame(step); else done && done(); })(t0);
+  }
+  function aviso(id){
+    const m = MUS[id]; if (!m) return; const t = $("#aviso");
+    t.textContent = `tocando ${m.t}, de ${m.a} (incompetech.com, CC BY 4.0)`;
+    t.classList.add("on"); clearTimeout(aviso.h); aviso.h = setTimeout(()=>t.classList.remove("on"), 5000);
+  }
+  return {
+    chapter(id){
+      if (!musicOn){ curId = id; return; }
+      if (id===curId && cur) return;
+      const prev = cur;
+      const a = pool[id] || (pool[id] = Object.assign(new Audio(`musica/${id}.mp3`), {loop:true, volume:0}));
+      a.play().then(()=>aviso(id)).catch(()=>{});
+      fade(a, .5, 2500); cur = a; curId = id;
+      if (prev && prev!==a) fade(prev, 0, 2500, ()=>prev.pause());
+    },
+    toggle(on){
+      musicOn = on; $("#b-mus").classList.toggle("on", on);
+      const b = document.querySelector('[data-go="som"]'); if (b) b.textContent = on ? "com música" : "sem música";
+      if (on){ const id = curId || CAPS[0].musica; cur = null; this.chapter(id); }
+      else if (cur){ const c = cur; fade(c, 0, 900, ()=>c.pause()); cur = null; }
+    }
+  };
+})();
+
+/* ---------- eventos ---------- */
+stage.addEventListener("click", e => {
+  const gl = e.target.closest("a.gl");
+  if (gl){ e.preventDefault(); return abreVerbete(gl.dataset.g, gl); }
+  if (!e.target.closest("#verbete")) fechaVerbete();
+  const b = e.target.closest("button, li[data-p]"); if (!b) return;
+  if (b.closest("#indice")) return;
+  if (b.dataset.nav) go(+b.dataset.nav);
+  else if (b.dataset.k && b.closest("#verbete")) show(+b.dataset.k);
+  else if (b.dataset.go==="inicio") show(1);
+  else if (b.dataset.go==="indice") abreIndice(true);
+  else if (b.dataset.go==="som") music.toggle(!musicOn);
+  else if (b.dataset.p !== undefined) zoomPino(b.closest(".card"), +b.dataset.p);
+  else if (b.id==="b-film") setFilm(!film);
+  else if (b.id==="b-mus") music.toggle(!musicOn);
+  else if (b.id==="b-ind") abreIndice();
+});
+let hoverT = null;
+stage.addEventListener("mouseover", e => { const gl = e.target.closest("a.gl"); if (!gl || film) return; clearTimeout(hoverT); hoverT = setTimeout(()=>abreVerbete(gl.dataset.g, gl), 450); });
+stage.addEventListener("mouseout", e => { if (e.target.closest("a.gl")) clearTimeout(hoverT); });
+addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.tagName === "INPUT"){ if (e.key==="Escape") abreIndice(false); return; }
+  const k = e.key;
+  if (k==="Enter" && e.target.classList && e.target.classList.contains("gl")) return abreVerbete(e.target.dataset.g, e.target);
+  if (k==="ArrowRight" || k===" " || k==="PageDown"){ e.preventDefault(); go(1); }
+  else if (k==="ArrowLeft" || k==="PageUp"){ e.preventDefault(); go(-1); }
+  else if (k==="Home") show(0); else if (k==="End") show(SEQ.length-1);
+  else if (k==="f" || k==="F") setFilm(!film);
+  else if (k==="m" || k==="M") music.toggle(!musicOn);
+  else if (k==="i" || k==="I") abreIndice();
+  else if (k==="Escape"){ if (film) setFilm(false); fechaVerbete(); abreIndice(false); }
+});
+let tx = null;
+addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, {passive:true});
+addEventListener("touchend", e => { if (tx===null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 60 && !$("#indice").classList.contains("on")) go(dx < 0 ? 1 : -1); tx = null; });
+
+if (location.search.includes("estatico")) document.body.classList.add("estatico");
+const start = SEQ.findIndex(s => "#" + (s.id || s.tipo) === location.hash);
+show(start > 0 ? start : 0);
+if (location.search.includes("indice")) abreIndice(true);
+// para testar: ?abre=<id do verbete> abre o pop-up; ?indice&e=<id> abre o verbete no índice e segue a pessoa
+const qs = new URLSearchParams(location.search);
+if (qs.get("abre")) setTimeout(()=>{ const a = document.querySelector(`a.gl[data-g="${qs.get("abre")}"]`); if (a) abreVerbete(a.dataset.g, a); }, 50);
+if (qs.get("e")){ ix.aberto = qs.get("e"); ix.seguir = qs.get("e"); renderIndice(); }
+})();
+</script>
+</body>
+</html>
