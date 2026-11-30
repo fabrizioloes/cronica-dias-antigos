@@ -16,7 +16,7 @@ DESTINO = Path(sys.argv[1]) if len(sys.argv) > 1 else ORIGEM.parent.parent / "cr
 
 SITE = ["index.html"] + sorted(p.name for p in ORIGEM.glob("*.js"))
 PASTAS_SITE = ["cards"]
-FERRAMENTAS = ["check.js", "baixar-arte.js", "buscar_arte.py", "exportar.py"]
+FERRAMENTAS = ["check.js", "baixar-arte.js", "buscar_arte.py", "exportar.py", "print-celular.js"]
 DOCS = ["CLAUDE.md", "PROJETO.md", "PLANO.md", "DECISOES.md"]
 
 def limpar(destino):

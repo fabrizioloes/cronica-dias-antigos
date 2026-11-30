@@ -27,7 +27,7 @@ body.film{cursor:none}
 body.estatico *{animation:none!important;transition:none!important}
 body.estatico .card,body.estatico .rv{opacity:1!important}
 
-#stage{position:absolute;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#6b4a2a url(papel.jpg) center/cover}
+#stage{position:fixed;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#6b4a2a url(papel.jpg) center/cover}
 .mancha{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;transition:background 1.6s}
 #stage[data-luz=trevas] .mancha{background:radial-gradient(1200px 800px at 30% 40%, rgba(70,74,110,.16), transparent 70%)}
 #stage[data-luz=lampadas] .mancha{background:radial-gradient(900px 600px at 50% 0%, rgba(120,150,190,.14), transparent 70%),radial-gradient(900px 600px at 50% 100%, rgba(200,150,60,.16), transparent 70%)}
@@ -222,6 +222,72 @@ body.film .canto{opacity:0;pointer-events:none}
 .ix .det .vn{font:400 32px/1.05 var(--fell)}
 .ix .det .vt{font:italic 15px/1.2 var(--texto);color:var(--rubro);margin-top:3px}
 .ix .det .vd{font:400 17px/1.45 var(--texto);margin-top:6px;color:var(--tinta)}
+
+/* ───────── modo leitura (celular e tela estreita): o palco vira uma coluna rolável ───────── */
+html.leitura,html.leitura body{height:auto;overflow:auto}
+html.leitura{background:#3b2414}
+html.leitura body{background:transparent}
+body.leitura #stage{position:relative;width:auto;height:auto;min-height:100vh;transform:none!important;left:auto!important;top:auto!important;overflow:visible;padding:58px 18px 92px;background:none}
+body.leitura #stage::before{content:"";position:fixed;inset:0;z-index:-1;background:#cfb185 url(papel.jpg) center/cover;pointer-events:none}
+body.leitura .mancha,body.leitura .dobra,body.leitura .cab,body.leitura .folio,body.leitura #aviso{display:none}
+body.leitura .card{position:relative;inset:auto;display:flex;flex-direction:column;opacity:1;filter:none}
+body.leitura .card.leaving{display:none}
+body.leitura .rv{opacity:1!important;animation:none!important}
+body.leitura .card>*{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;height:auto!important;transform:none!important}
+body.leitura .estampa{order:1;margin:0 auto;max-width:100%;max-height:62vh}
+body.leitura .estampa img{height:auto;max-height:62vh;object-fit:contain}
+body.leitura .card.on .estampa.principal img{animation:none}
+body.leitura .legenda{order:2;margin:6px 0 14px;font-size:13px}
+body.leitura .pg.d{order:3;font-size:18px!important;overflow:visible}
+body.leitura .titulo{font-size:2em}
+body.leitura .epigrafe{font-size:1.02em}
+body.leitura .prosa{text-align:left}
+body.leitura .prosa p{margin-bottom:.4em}
+body.leitura .notas{order:4;margin-top:18px;overflow:visible}
+body.leitura .notas p{font-size:16px}
+body.leitura .solta{order:5;width:62%!important;margin:22px auto 30px;align-self:center}
+body.leitura .solta img{height:auto}
+body.leitura .elenco .topo{font-size:17px}
+body.leitura .elenco .topo .titulo{font-size:34px}
+body.leitura .elenco .topo .epigrafe{font-size:18px}
+body.leitura .elenco .topo .intro{font-size:17px}
+body.leitura .elenco .topo .cit{display:block;margin-left:1.6em}
+body.leitura .figs{grid-template-columns:1fr!important;margin-top:22px;gap:30px}
+body.leitura .fig .oval{height:300px;max-width:320px}
+body.leitura .fig .nome{font-size:26px}
+body.leitura .mapwrap{display:block}
+body.leitura .mapbox{width:100%!important;height:auto!important;transform:none}
+body.leitura .zoom{position:relative}
+body.leitura .zoom img{height:auto}
+body.leitura .pino{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:14px}
+body.leitura .mapa .cred{margin:6px 0 14px;font-size:13px}
+body.leitura .mapa .lado{font-size:17px;overflow:visible}
+body.leitura .mapa .lado .titulo{font-size:32px}
+body.leitura .abre{padding:40px 0!important;min-height:70vh}
+body.leitura .abre .grande{font-size:44px!important;margin:12px 0 6px}
+body.leitura .abre .livro{font-size:20px}
+body.leitura .abre .s{font-size:21px}
+body.leitura .abre .opcoes{flex-direction:column;gap:16px;font-size:24px}
+body.leitura .abre .som{font-size:16px;line-height:1.4}
+body.leitura .abre .teclas{display:none}
+body.leitura .card>.estampa+.legenda+.abre{min-height:0;padding-top:10px!important}
+body.leitura .creditos{columns:1;font-size:14px}
+body.leitura .canto{position:fixed;font-size:17px;background:rgba(207,177,133,.94);z-index:45}
+body.leitura .canto.no{top:0;left:0;right:50%;padding:14px 16px;transform:none}
+body.leitura .canto.ne{top:0;right:0;left:50%;padding:14px 16px;justify-content:flex-end;gap:16px}
+body.leitura .canto.so{bottom:0;left:0;right:0;transform:none;justify-content:space-between;padding:16px 22px;gap:0;font-size:19px;box-shadow:0 -4px 12px rgba(40,20,5,.25)}
+body.leitura #verbete{position:fixed;left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-height:72vh;overflow:auto;z-index:60}
+body.leitura #verbete .folha{padding:22px 20px 26px}
+body.leitura #indice{position:fixed;inset:0;overflow:auto;padding:56px 16px 40px;z-index:50}
+body.leitura #indice .dobra{display:none}
+body.leitura #indice .fecha{position:fixed;top:16px;right:16px}
+body.leitura .ix{position:static!important;width:auto!important;display:block;margin-bottom:34px}
+body.leitura .ix h2{font-size:34px}
+body.leitura .ix .lista{overflow:visible}
+body.leitura .ix .item{font-size:17px}
+body.leitura .ix .item .t{white-space:normal}
+body.leitura .ix .gls{grid-template-columns:1fr 1fr}
+body.leitura .ix input{font-size:18px}
 </style>
 </head>
 <body>
@@ -259,13 +325,19 @@ let idx = 0, film = false, filmTimer = null, musicOn = false;
 const stage = $("#stage");
 
 /* ---------- palco que escala para a janela ---------- */
+// tela estreita (celular em pé, ou deitado e baixo): os cards viram uma coluna rolável
+const LEITURA = matchMedia("(max-width: 820px), (max-width: 1000px) and (max-height: 520px)");
+const emLeitura = () => LEITURA.matches;
 function fit(){
+  document.documentElement.classList.toggle("leitura", emLeitura()); document.body.classList.toggle("leitura", emLeitura());
+  if (emLeitura()){ stage.style.transform = ""; stage.style.left = stage.style.top = ""; stage.dataset.s = 1; return; }
   const s = Math.min(innerWidth/1920, innerHeight/1080);
   stage.style.transform = `scale(${s})`; stage.dataset.s = s;
   stage.style.left = (innerWidth - 1920*s)/2 + "px";
   stage.style.top = (innerHeight - 1080*s)/2 + "px";
 }
 addEventListener("resize", fit); fit();
+LEITURA.addEventListener("change", () => { fit(); if (typeof show === "function" && SEQ) show(idx); });
 
 /* ================= GLOSSÁRIO =================
    Junta o glossário próprio dos cards, as fichas do guia (chars.js) e o lore (lore.js).
@@ -440,7 +512,7 @@ function show(k){
   const html = item.tipo==="abertura" ? renderAbertura() : item.tipo==="creditos" ? renderCreditos()
     : item.tipo==="livro" ? renderLivro(item, cardIdx) : item.tipo==="elenco" ? renderElenco(item, cardIdx) : item.tipo==="mapa" ? renderMapa(item, cardIdx) : renderCard(item, cardIdx);
   const tmp = document.createElement("div"); tmp.innerHTML = html; const el = tmp.firstElementChild;
-  $("#cards").appendChild(el); ajusta(el);
+  $("#cards").appendChild(el); if (!emLeitura()) ajusta(el); else scrollTo(0, 0);
   const topo = el.querySelector(".elenco .topo"); if (topo) el.style.setProperty("--figtop", (topo.offsetTop + topo.offsetHeight + 34) + "px");
   requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("on")));
   history.replaceState(null, "", "#" + (item.id || item.tipo));

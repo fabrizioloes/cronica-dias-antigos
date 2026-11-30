@@ -126,9 +126,16 @@ música e símbolos, e que possa virar vídeo.
 - **A conferência de datas do `check.js` só lê ano único.** Ela compara cards com `data` no formato
   `P.E. 472`, `S.E.` ou `T.E.`. Datas em texto livre, como «Anos das Árvores» ou «P.E. 20 a 66»,
   ficam de fora e precisam ser conferidas à mão.
-- **Chrome sem interface não desce abaixo de uns 500 px de largura.** Captura com `--window-size=420`
-  corta o texto à direita em qualquer página do guia. Não é defeito da página; para testar celular de
-  verdade, use o navegador com as ferramentas de dispositivo.
+- **Para ver no celular, use `node tools/print-celular.js <url> <saida.png> [altura]`.** Ele emula um celular de
+  390x844 pelo protocolo de depuração do Chrome e mostra erros de JS; `EVAL="..."` avalia uma expressão na página.
+  O Chrome sem interface comum não desce abaixo de uns 500 px.
+- **Elemento largo e absoluto alarga a página no celular.** O palco de 1920 px dos cards com `position:absolute` fez o
+  navegador do celular tratar a página como 1.560 px, e o card ficava fora da tela, tudo preto. Com `position:fixed`
+  ele não conta na largura.
+- **Fundo atrás de pseudo-elemento fixo.** Com `z-index:-1`, o `::before` fixo fica atrás do fundo do `body`. No
+  modo leitura dos cards o `body` é transparente por isso.
+- **Textura de papel repetida mostra a borda queimada como faixas.** Em coluna longa, o papel vai numa camada fixa
+  do tamanho da tela, não repetido ao longo da página.
 - **Um nome, uma página.** O nome de uma página de lugar liga pinos, links do texto e glossário dos cards
   (D-018). Nome repetido entre páginas faz um deles ganhar em silêncio; o `check.js` acusa.
 - **`?abre=` e `?indice&e=` dos cards usam o id do verbete**, que tem prefixo pela fonte: `g-` glossário dos
