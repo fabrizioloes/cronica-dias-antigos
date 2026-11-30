@@ -90,13 +90,11 @@ cards leva até ela.
 
 Ideia registrada em 20/11/2026. Não é para agora.
 
-- [ ] E1. Decidir como tratar a fan art na publicação: publicar com a página de créditos, carregar
-  as imagens direto do DeviantArt sem hospedá-las, ou pedir licença aos artistas das principais.
-- [ ] E2. Separar o que é do projeto do que é da vault: notas de sessão, PLANO, DECISOES e
-  arquivos de estado ficam fora do repositório, ou vão numa pasta própria.
-- [ ] E3. README com o que o projeto é, as decisões de design (motor sem build, papel queimado,
-  glossário, pipeline de arte, ligação guia e cards), prints e um GIF do modo filme.
-- [ ] E4. Publicar no GitHub Pages e conferir que tudo abre por caminho relativo.
+- [x] E1. Fan art publicada com crédito e `CREDITOS.md` (D-020)
+- [x] E2. Repositório separado gerado por `tools/exportar.py`, notas em `docs/` (D-020)
+- [x] E3. README em `publicar/README.md` (ainda sem prints e sem GIF do modo filme)
+- [x] E4. No ar em https://fabrizioloes.github.io/cronica-dias-antigos/ desde 30/11/2026
+- [ ] E5. Prints e GIF do modo filme no README; decidir uma licença
 
 Pronto quando: o link público abre a Crônica e o guia, e o README explica o projeto para quem
 nunca o viu.
@@ -183,6 +181,8 @@ Ele confirmou o M3 e o M5 e disse que quer muito mais. O que já foi nomeado:
 
 ## Log
 
+- **30/11/2026, publicado.** Repositório https://github.com/fabrizioloes/cronica-dias-antigos e site no GitHub Pages
+  (D-020). 321 arquivos, 114 MB.
 - **24/11/2026, conferência no Chrome.** As 15 afirmações sem fonte foram lidas no Tolkien Gateway pelo navegador
   dele. Todas confirmadas no essencial; 6 detalhes corrigidos (Ecthelion, cabelo de Maedhros e dos gêmeos, Anairë,
   altura de Elendil, Ondosto).

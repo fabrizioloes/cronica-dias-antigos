@@ -187,3 +187,14 @@ ainda não foi escrito e aparece em lista compacta em `#paginas`. Página escrit
 escrever a página com a mesma ficha, ou com o nome do lugar em `t` ou `nomes`, que a automática some.
 Ficam de fora os pinos dos mapas da forma do mundo e de Arda antiga, que não são lugares para página.
 
+## D-020. Publicação no GitHub: repositório separado, gerado por script
+
+30/11/2026. Ele pediu para subir o projeto. Decisões dele: repositório público com GitHub Pages, fan art
+publicada com crédito (confirma a D-003 e fecha o E1), notas de trabalho numa pasta `docs/`. Como o
+`CLAUDE.md` e os arquivos de estado precisam ficar na raiz da vault, o repositório não é esta pasta. É
+`Documents/cronica-dias-antigos`, fora da vault, montado por `tools/exportar.py`, que copia o site e as
+ferramentas, põe as notas em `docs/`, gera `CREDITOS.md` a partir de `creditos.json` e escreve `.nojekyll` e
+`.gitattributes`. O README de lá vem de `publicar/README.md`. Commits usam o e-mail anônimo do GitHub
+(`51410027+fabrizioloes@users.noreply.github.com`), não o pessoal. O repositório vai sem licença, porque ele não
+escolheu uma; sem licença, os direitos ficam todos reservados.
+

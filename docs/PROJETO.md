@@ -142,12 +142,28 @@ música e símbolos, e que possa virar vídeo.
 - **Nome de personagem dentro de texto vira link para a ficha**, mesmo quando é outra coisa com o mesmo nome. A
   árvore Celeborn de Tol Eressëa virou link para o marido de Galadriel. Nome ambíguo assim, ou sai do texto, ou
   vai para o `SKIP` do `index.html`.
+- **O repositório não é esta pasta.** Editar `Documents/cronica-dias-antigos` direto se perde na próxima
+  exportação, porque `exportar.py` apaga tudo lá menos o `.git`. Edite na vault e exporte.
+- **Digitar no GitHub pelo Chrome pode perder letra.** A descrição do repositório saiu com «tlas» em vez de
+  «atlas». Conferir o que foi digitado antes de salvar, ou preencher com `form_input`.
 - **Card novo de mapa precisa de pinos à mão.** Os pinos são em porcentagem da imagem. Sobrepor uma
   grade de 10% ao mapa e ler as posições antes de escrever.
 
 ---
 
 ## RETOMAR AQUI
+
+O projeto está publicado em https://fabrizioloes.github.io/cronica-dias-antigos/ (repositório
+`fabrizioloes/cronica-dias-antigos`, D-020). Para atualizar o site depois de mexer aqui na vault:
+
+```bash
+python tools/exportar.py            # remonta Documents/cronica-dias-antigos
+cd ../../cronica-dias-antigos       # a partir desta pasta
+git add -A && git commit -m "..." && git push
+```
+
+O push usa a credencial que o Windows guarda para `fabrizioloes`. Criar repositório ou mexer em configuração
+do GitHub pede o Chrome logado, e o login é dele.
 
 Abra com o atalho `tolkien` no PowerShell. Toda ficha e todo lugar já têm página escrita
 (W7). O próximo passo é ele ler e apontar erro de conteúdo, porque as páginas foram escritas de memória e
